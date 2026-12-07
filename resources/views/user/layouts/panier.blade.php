@@ -1,56 +1,38 @@
-@section('itemsCount')
-    {{ $cart ? $cart->items->count() : 0 }}
-@endsection
+<dialog id="store-cart" class="store-drawer" aria-labelledby="store-cart-title">
+    <div class="store-drawer-content">
+        <div class="store-drawer-heading">
+            <h2 id="store-cart-title">Votre panier</h2>
+            <button class="store-icon" type="button" data-store-close aria-label="Fermer le panier"><i class="far fa-times" aria-hidden="true"></i></button>
+        </div>
 
-<div class="sidebar-menu-wrapper">
-    <div class="cart_sidebar">
-        <button type="button" class="close_btn"><i class="fal fa-times"
-                style="background-color: rgb(255, 255, 255)"></i></button>
-        @if ($cart && $cart->items->count() > 0)
-            <ul class="cart_items_list ul_li_block mb_30 clearfix">
+        @if ($cart && $cart->items->isNotEmpty())
+            <ul class="store-drawer-items">
                 @foreach ($cart->items as $item)
                     <li>
-                        <div class="item_image">
-                            @if ($item->product->dolibarr_id == null)
-                                <img src="{{ asset('images/products/' . $item->product->id . '/' . $item->product->image) }}"
-                                    alt="image_non_trouvée">
-                            @else
-                                <img src="{{ asset('productsDolibarr/' . $item->product->dolibarr_id . '/' . $item->product->image) }}"
-                                    alt="image_non_trouvée">
-                            @endif
-                        </div>
-                        <div class="item_content">
-                            <h4 class="item_title">{{ $item->product->name }}</h4>
-                            <span class="item_price">{{ $item->product->price }} DHS x
-                                <b>{{ $item->quantity }}</b></span>
+                        @include('user.layouts.product-image', ['itemProduct' => $item->product])
+                        <div>
+                            <a href="{{ route('product', $item->product->id) }}">{{ $item->product->name }}</a>
+                            <small>{{ $item->quantity }} × {{ $item->product->price }} DH</small>
                         </div>
                         <form action="{{ route('removeItemFromCart', ['id' => $item->id]) }}" method="POST">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="remove_btn" style="background-color: white"
-                                title="Retirer Produit du Panier"><i class="fal fa-trash-alt"
-                                    style="background-color: white"></i></button>
+                            <button type="submit" class="store-icon" aria-label="Retirer {{ $item->product->name }}"><i class="far fa-trash-alt" aria-hidden="true"></i></button>
                         </form>
                     </li>
                 @endforeach
             </ul>
-
-            <ul class="total_price ul_li_block mb_30 clearfix">
-                <li>
-                    <span>Total :</span>
-                    <span>{{ $cart->total_price }} DHS</span>
-                </li>
-            </ul>
-
-            <ul class="btns_group ul_li_block clearfix">
-                <li><a href="{{ route('cart.index') }}">Voir le Panier</a></li>
-                <li><a href="{{ route('checkout.page') }}">Passer à la Caisse</a></li>
-            </ul>
+            <div class="store-drawer-total"><span>Total</span><strong>{{ $cart->total_price }} DH</strong></div>
+            <div class="store-drawer-actions">
+                <a class="store-button" href="{{ route('checkout.page') }}">Passer à la caisse</a>
+                <a class="store-button store-button-outline" href="{{ route('cart.index') }}">Voir le panier</a>
+            </div>
         @else
-            <p style="text-align: center">Votre Panier est Vide.</p>
+            <div class="store-empty">
+                <i class="far fa-shopping-bag" aria-hidden="true"></i>
+                <p>Votre panier est vide.</p>
+                <a href="{{ route('products') }}" class="store-button">Parcourir le catalogue</a>
+            </div>
         @endif
     </div>
-
-
-    <div class="overlay"></div>
-</div>
+</dialog>

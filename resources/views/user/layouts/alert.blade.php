@@ -1,23 +1,10 @@
-@if(Session::has('success'))
-    <script>
-        swal({
-            title: "Message",
-            text: "{{ Session::get('success') }}",
-            icon: "success",
-            button: "OK",
-            timer: 3000
-        });
-    </script>
-@endif
-@if(Session::has('error'))
-    <script>
-        swal({
-            title: "Message",
-            text: "{{ Session::get('error') }}",
-            icon: "error",
-            button: "OK",
-            timer: 3000,
-            dangerMode: true
-        });
-    </script>
-@endif
+@foreach (['success' => 'status', 'error' => 'alert'] as $type => $role)
+    @if (session()->has($type))
+        <div class="store-width">
+            <div class="store-notice store-notice-{{ $type }}" role="{{ $role }}">
+                <i class="far {{ $type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle' }}" aria-hidden="true"></i>
+                <span>{{ session($type) }}</span>
+            </div>
+        </div>
+    @endif
+@endforeach

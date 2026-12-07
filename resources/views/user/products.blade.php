@@ -18,225 +18,123 @@
 @endsection
 
 @section('content')
-
+<main class="store-width store-page">
     @php
-        use Illuminate\Support\Str;
+        $activeCategory = $categories->firstWhere('id', request('category'));
+        $activeBrand = $brands->firstWhere('id', request('brand'));
+        $hasFilters = request()->hasAny(['category', 'subcategory', 'name', 'brand', 'min_price', 'max_price']);
     @endphp
+    @include('user.layouts.under-header', ['currentPage' => 'Catalogue'])
+    <header class="store-page-heading">
+        <h1>{{ $activeCategory?->name ?? (request('subcategory') ?: 'Catalogue') }}</h1>
+        <p>{{ $products->total() }} {{ $products->total() === 1 ? 'produit' : 'produits' }}{{ request('name') ? ' pour « ' . request('name') . ' »' : '' }}</p>
+    </header>
 
-
-@section('under-header')
-    @include('user.layouts.under-header')
-@endsection
-
-<!-- main body - start ================================================== -->
-<main>
-
-    @include('user.layouts.mobile_sideBar')
-
-    @include('user.layouts.panier')
-
-    <!-- product_section - start
-   ================================================== -->
-    <style>
-        /* Force overflow visible on all ancestors to ensure position: sticky works */
-        html, body, main, .product_section, .container, .row {
-            overflow: visible !important;
-            overflow-x: clip !important; /* Prevents horizontal scroll without breaking sticky */
-        }
-    </style>
-    <section class="product_section" style="margin-top: 2%; margin-bottom: 5%;">
-        <div class="container maxw_1600">
-            <div class="row justify-content-lg-between">
-
-                <div class="col-lg-9 order-last">
-                    <ul class="electronic_filter_bar ul_li mb_30">
-                        <li style="width: 100%;">
-                            <form action="{{ route('products') }}" method="GET" class="d-flex w-100">
-                                @if(request('category'))
-                                    <input type="hidden" name="category" value="{{ request('category') }}">
-                                @endif
-                                <input type="text" name="name" class="form-control" placeholder="Rechercher dans cette catégorie..." value="{{ request('name') }}" style="border-radius: 4px 0 0 4px;">
-                                <button type="submit" class="btn btn-primary" style="border-radius: 0 4px 4px 0; background-color: #0056b3; border-color: #0056b3;"><i class="fas fa-search"></i></button>
-                            </form>
-                        </li>
-                    </ul>
-
-                    <div class="tab-content mb_50">
-                        <div id="grid_layout" class="tab-pane active">
-                            <ul class="electronic_product_columns ul_li has_4columns clearfix">
-                                @foreach ($products as $product)
-                                    <li class="prod-item">
-                                        <a href="{{ route('product', ['id' => $product->id]) }}">
-                                            <div class="electronic_product_item">
-                                                <ul class="product_label ul_li clearfix">
-                                                    @if ($product->stock_status == 'instock')
-                                                        <li style="background: rgb(89, 185, 89)">En Stock</li>
-                                                    @else
-                                                        <li style="background: rgb(216, 72, 72);">En Rupture de Stock
-                                                        </li>
-                                                    @endif
-                                                </ul>
-                                                <div class="prod-img">
-                                                    @if ($product->dolibarr_id == null)
-                                                        <img class="product-image"
-                                                            src="{{ asset('images/products/' . $product->id . '/' . $product->image) }}"
-                                                            alt="image_not_found">
-                                                    @else
-                                                        <img class="product-image"
-                                                            src="{{ asset('productsDolibarr/' . $product->dolibarr_id . '/' . $product->image) }}"
-                                                            alt="image_not_found">
-                                                    @endif
-                                                </div>
-                                                <div class="item_content">
-                                                    <span class="item_name">{{ $product->subcategory?->name ?? $product->category->name }}</span>
-                                                    <h3 class="item_title">
-                                                        <a
-                                                            href="{{ route('product', ['id' => $product->id]) }}">{{ Str::limit($product->name, 50, '...') }}</a>
-                                                    </h3>
-                                                    <div class="price-container">
-                                                        <span class="item_price">{{ $product->price }} DHS</span>
-                                                        <span><del>{{ $product->old_price }}</del></span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </li>
-                                @endforeach
-
-                                @if ($products->count() == 0)
-                                    <p style="margin-left: 35%; margin-top: 10%;">Aucun Produit n'est disponible avec ce
-                                        Filtre .</p>
-                                @endif
-
-                            </ul>
-                            
-                            @if ($products->lastPage() > 1)
-                            <div class="pagination_wrap mt-5 mb-3 d-flex justify-content-center">
-                                <p class="result_text mb-0 d-flex align-items-center" style="font-size: 16px;">
-                                    @if ($products->currentPage() > 1)
-                                        <a class="next_btn"
-                                            href="{{ $products->appends(request()->except('page'))->previousPageUrl() }}"
-                                            style="margin-right: 15px; font-weight: bold; color: #0056b3;">
-                                            <i class="fal fa-long-arrow-left"></i> Précédent
-                                        </a>
+    <div class="store-catalog">
+        <aside class="store-filters">
+            <details data-store-filters open>
+                <summary><i class="far fa-sliders-h" aria-hidden="true"></i> Filtres <i class="far fa-chevron-down" aria-hidden="true"></i></summary>
+                <div class="store-filter-content">
+                    <div class="store-filter-group">
+                        <h2>Rayons</h2>
+                        <div id="sb_category_accordion">
+                            @foreach ($categories as $category)
+                                <div class="store-filter-category">
+                                    <div>
+                                        <a class="{{ request('category') == $category->id ? 'is-current' : '' }}" href="{{ route('products', ['category' => $category->id]) }}" @if(request('category') == $category->id) aria-current="page" @endif>{{ $category->name }}</a>
+                                        @if ($category->subCategories->isNotEmpty())
+                                            <button class="store-icon" type="button" data-toggle="collapse" data-target="#collapse_one{{ $category->id }}" aria-controls="collapse_one{{ $category->id }}" aria-expanded="{{ request('category') == $category->id || $category->subCategories->contains('name', request('subcategory')) ? 'true' : 'false' }}" aria-label="Sous-catégories de {{ $category->name }}"><i class="far fa-chevron-down" aria-hidden="true"></i></button>
+                                        @endif
+                                    </div>
+                                    @if ($category->subCategories->isNotEmpty())
+                                        <div id="collapse_one{{ $category->id }}" class="collapse {{ request('category') == $category->id || $category->subCategories->contains('name', request('subcategory')) ? 'show' : '' }}" data-parent="#sb_category_accordion">
+                                            <ul>
+                                                @foreach ($category->subCategories as $subCategory)
+                                                    <li><a href="{{ route('products', ['subcategory' => $subCategory->name]) }}" @if(request('subcategory') === $subCategory->name) aria-current="page" @endif>{{ $subCategory->name }}</a></li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
                                     @endif
-    
-                                    <span class="active_page mx-3" style="font-weight:bold; padding: 5px 15px; background: #f4f5f7; border-radius: 4px;">{{ $products->currentPage() }} sur {{ $products->lastPage() }}</span>
-    
-                                    @if ($products->currentPage() < $products->lastPage())
-                                        <a class="next_btn"
-                                            href="{{ $products->appends(request()->except('page'))->nextPageUrl() }}"
-                                            style="margin-left: 15px; font-weight: bold; color: #0056b3;">
-                                            Suivant <i class="fal fa-long-arrow-right"></i>
-                                        </a>
-                                    @endif
-                                </p>
-                            </div>
-                            @endif
-
+                                </div>
+                            @endforeach
                         </div>
                     </div>
-
-                </div>
-
-                <div class="col-lg-3" style="position: -webkit-sticky; position: sticky; top: 80px; align-self: flex-start; max-height: 100vh; overflow-y: auto; z-index: 100;">
-                    <form id="filterForm" action="#" method="GET">
-                        <aside class="electronic_sidebar sidebar_section" style="padding-bottom: 50px;">
-                            <div class="sb_widget sb_collapse_category">
-                                <h3 class="sb_widget_title">Tous Les Categories</h3>
-                                <div id="sb_category_accordion" class="sb_category_accordion">
-                                    @foreach ($categories as $category)
-                                        <div class="card">
-                                            <div class="card-header d-flex align-items-center justify-content-between">
-                                                {{-- Category name: navigates to category page --}}
-                                                <a class="cat-nav-link" href="{{ route('products') }}?category={{ $category->id }}" style="{{ request('category') == $category->id ? 'font-weight: bold; color: #0056b3;' : '' }}">
-                                                    {{ $category->name }}
-                                                    @if($category->subCategories->count() > 0)
-                                                        <span class="cat-count">({{ $category->subCategories->count() }})</span>
-                                                    @endif
-                                                </a>
-                                                {{-- Arrow: only toggles the dropdown --}}
-                                                @if($category->subCategories->count() > 0)
-                                                    <span class="cat-toggle-arrow" data-toggle="collapse" data-target="#collapse_one{{ $category->id }}" style="cursor:pointer; padding: 0 8px; font-size: 12px;">
-                                                        <i class="fas fa-chevron-down"></i>
-                                                    </span>
-                                                @endif
-                                            </div>
-                                            @if($category->subCategories->count() > 0)
-                                            <div id="collapse_one{{ $category->id }}" class="collapse {{ request('category') == $category->id ? 'show' : '' }}"
-                                                data-parent="#sb_category_accordion">
-                                                <div class="card-body p-0">
-                                                    <ul class="ul_li_block clearfix">
-                                                        @foreach ($category->subCategories as $subCategory)
-                                                            <li>
-                                                                <a href="{{ route('products') }}?subcategory={{ urlencode($subCategory->name) }}">
-                                                                    {{ $subCategory->name }}
-                                                                </a>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            @endif
-                                        </div>
-                                    @endforeach
-
-
-                                </div>
-                            </div>
-
-                            <div class="sb_widget sb_pricing_range">
-                                <h3 class="sb_widget_title text-uppercase">Filtres</h3>
-                                <div class="price-range-area clearfix">
-                                    <div id="slider-range" class="slider-range"></div>
-                                    <div class="price-text d-flex align-items-center">
-                                        <span>Prix:</span>
-                                        <input type="text" id="amount" readonly>
-                                        <input type="hidden" id="min_price" name="min_price">
-                                        <input type="hidden" id="max_price" name="max_price">
-                                    </div>
-                                </div>
-                                <button type="button" onclick="applyPriceFilter()"
-                                    class="btn btn-primary mt-3">Appliquer Filtre</button>
-                            </div>
-
-
-
-                            <div class="sb_widget sb_color_checkbox">
-                                <h3 class="sb_widget_title text-uppercase">Marques</h3>
-                                <form action="#">
-                                    <ul class="ul_li_block clearfix">
-                                        @foreach ($brands as $brand)
-                                            <li>
-                                                <div class="checkbox_item">
-                                                    <input id="brand_{{ $brand->id }}" type="checkbox"
-                                                        class="brand_checkbox" value="{{ $brand->id }}">
-                                                    <label for="brand_{{ $brand->id }}">{{ $brand->name }}</label>
-                                                </div>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </form>
-                            </div>
-
-                        </aside>
+                    <form id="filterForm" action="#" method="GET" class="store-filter-group">
+                        <h2>Prix</h2>
+                        <div id="slider-range" class="slider-range"></div>
+                        <label class="sr-only" for="amount">Fourchette de prix</label>
+                        <input type="text" id="amount" readonly>
+                        <input type="hidden" id="min_price" name="min_price" value="{{ request('min_price', 0) }}">
+                        <input type="hidden" id="max_price" name="max_price" value="{{ request('max_price', 10000) }}">
+                        <button type="button" onclick="applyPriceFilter()" class="store-button store-button-outline">Appliquer le prix</button>
                     </form>
+                    @if ($brands->isNotEmpty())
+                        <div class="store-filter-group">
+                            <h2>Marques</h2>
+                            <div class="store-filter-brands">
+                                @foreach ($brands as $brand)
+                                    <label for="brand_{{ $brand->id }}">
+                                        <input id="brand_{{ $brand->id }}" type="checkbox" class="brand_checkbox" value="{{ $brand->id }}" @checked(request('brand') == $brand->id)>
+                                        {{ $brand->name }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
+            </details>
+        </aside>
 
+        <section class="store-results" aria-label="Produits">
+            <div class="store-results-tools">
+                <form class="store-search store-search-inline" action="{{ route('products') }}" method="GET" role="search" aria-label="Rechercher dans le catalogue">
+                    @if (request('category'))
+                        <input type="hidden" name="category" value="{{ request('category') }}">
+                    @endif
+                    <label class="sr-only" for="catalog-search">Rechercher dans le catalogue</label>
+                    <input type="search" id="catalog-search" name="name" placeholder="{{ $activeCategory ? 'Rechercher dans ce rayon…' : 'Rechercher dans le catalogue…' }}" value="{{ request('name') }}">
+                    <button type="submit" aria-label="Rechercher"><i class="far fa-search" aria-hidden="true"></i></button>
+                </form>
+                <label class="store-per-page" for="perPageSelect">
+                    <span>Par page</span>
+                    <select id="perPageSelect">
+                        @foreach (array_unique([20, 40, 60, $products->perPage()]) as $size)
+                            <option value="{{ $size }}" @selected($products->perPage() === $size)>{{ $size }}</option>
+                        @endforeach
+                    </select>
+                </label>
             </div>
-        </div>
-    </section>
-    <!-- product_section - end
-   ================================================== -->
+            @if ($hasFilters)
+                <div class="store-filter-active">
+                    @foreach ([$activeCategory?->name, request('subcategory'), request('name'), $activeBrand?->name] as $filter)
+                        @if ($filter)<span>{{ $filter }}</span>@endif
+                    @endforeach
+                    @if (request()->hasAny(['min_price', 'max_price']))
+                        <span>{{ request('min_price', 0) }}–{{ request('max_price', 10000) }} DH</span>
+                    @endif
+                    <a href="{{ route('products') }}" class="store-text-link">Effacer les filtres</a>
+                </div>
+            @endif
 
-
+            @if ($products->isNotEmpty())
+                <div class="store-product-grid store-product-grid-catalog" id="grid_layout">
+                    @foreach ($products as $product)
+                        @include('user.layouts.product-card', ['itemProduct' => $product])
+                    @endforeach
+                </div>
+                {{ $products->appends(request()->except('page'))->links('user.layouts.pagination') }}
+            @else
+                <div class="store-empty">
+                    <i class="far fa-search" aria-hidden="true"></i>
+                    <h2>Aucun produit trouvé</h2>
+                    <p>Essayez un autre terme ou retirez un filtre.</p>
+                    <a href="{{ route('products') }}" class="store-button">Voir tous les produits</a>
+                </div>
+            @endif
+        </section>
+    </div>
 </main>
-<!-- main body - end
-  ================================================== -->
-
 @endsection
-
-
 
 @section('script')
 <script>
@@ -276,8 +174,6 @@
     }
 </script>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 
 <script>
     $(function() {
@@ -288,7 +184,10 @@
             range: true,
             min: minPrice,
             max: maxPrice,
-            values: [minPrice, maxPrice],
+            values: [Number($("#min_price").val()), Number($("#max_price").val())],
+            create: function() {
+                $(this).find(".ui-slider-handle").attr("aria-label", index => index === 0 ? "Prix minimum" : "Prix maximum");
+            },
             slide: function(event, ui) {
                 $("#amount").val(ui.values[0] + " DHS - " + ui.values[1] + " DHS");
                 $("#min_price").val(ui.values[0]);
