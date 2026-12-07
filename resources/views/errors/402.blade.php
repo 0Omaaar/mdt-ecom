@@ -1,5 +1,5 @@
 @extends('errors::minimal')
 
-@section('title', __('Payment Required'))
+@section('title', 'Paiement requis')
 @section('code', '402')
-@section('message', __('Payment Required'))
+@section('message', 'Le paiement est nécessaire pour continuer.')

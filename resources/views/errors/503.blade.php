@@ -1,5 +1,5 @@
 @extends('errors::minimal')
 
-@section('title', __('Service Unavailable'))
+@section('title', 'Service indisponible')
 @section('code', '503')
-@section('message', __('Service Unavailable'))
+@section('message', 'La boutique sera de nouveau disponible bientôt.')

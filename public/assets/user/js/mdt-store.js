@@ -51,3 +51,13 @@ if (mobileFilters) {
     syncFilterVisibility();
     desktopCatalog.addEventListener('change', syncFilterVisibility);
 }
+
+document.querySelectorAll('[data-store-quantity]').forEach(control => {
+    const input = control.querySelector('input');
+    control.querySelectorAll('[data-quantity-step]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.dataset.quantityStep === '1') input.stepUp();
+            else input.stepDown();
+        });
+    });
+});

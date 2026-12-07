@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="{{ asset('assets/user/css/jquery-ui.css') }}">
     @yield('style')
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-store.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-journey.css') }}">
     <script async src="https://www.google.com/recaptcha/api.js"></script>
 </head>
 
