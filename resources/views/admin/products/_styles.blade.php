@@ -50,9 +50,9 @@
         cursor: pointer;
     }
     .admin-cover-preview img { display: block; width: 104px; height: 84px; object-fit: contain; background: #fff; border-radius: 5px; }
-    .admin-edit-images, .admin-product-gallery { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+    .admin-edit-images { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
     .admin-edit-images li { position: relative; }
-    .admin-edit-images img, .admin-product-gallery img {
+    .admin-edit-images img {
         display: block;
         width: 74px;
         height: 67px;
@@ -63,14 +63,28 @@
     }
     .admin-edit-images li .btn { position: absolute; top: 2px; right: 2px; padding: 2px 4px; background: #fff; }
     .admin-edit-images li .btn:hover { background: #89372F; }
-    .admin-detail-photo { display: grid; place-items: center; min-height: 230px; padding: 14px; background: var(--mdt-surface); border-radius: 7px; }
-    .admin-detail-photo img { width: 100%; max-height: 350px; object-fit: contain; }
-    .admin-product-gallery { margin-top: 8px; }
+    .admin-detail-photo { position: relative; display: grid; place-items: center; height: clamp(220px, 35vw, 440px); padding: 16px 45px 36px; background: var(--mdt-surface); border: 1px solid var(--admin-line); border-radius: 8px; }
+    .admin-detail-photo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    .admin-gallery-controls:not([hidden]) { position: absolute; inset: 0 9px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+    .admin-gallery-controls button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #adc9e9; border-radius: 50%; background: #fff; color: var(--mdt-blue-hover); cursor: pointer; pointer-events: auto; }
+    .admin-gallery-controls button:hover { border-color: var(--mdt-blue); background: var(--mdt-blue-tint); }
+    .admin-gallery-count { position: absolute; bottom: 10px; inset-inline-end: 10px; padding: 2px 8px; border-radius: 6px; background: var(--mdt-navy); color: #fff; font-size: .78rem; font-variant-numeric: tabular-nums; }
+    .admin-product-gallery:not([hidden]) { display: flex; gap: 8px; margin: 8px -3px -3px; padding: 3px; overflow-x: auto; scrollbar-color: #abc6e7 transparent; }
+    .admin-product-gallery button { flex: none; width: clamp(58px, 8vw, 84px); height: clamp(50px, 8vw, 74px); display: grid; place-items: center; padding: 4px; border: 1px solid var(--admin-line); border-radius: 6px; background: #fff; cursor: pointer; }
+    .admin-product-gallery button:hover { border-color: var(--mdt-blue); }
+    .admin-product-gallery [aria-pressed="true"] { border-color: var(--mdt-blue); box-shadow: inset 0 -3px var(--mdt-blue); background: var(--mdt-blue-tint); }
+    .admin-product-gallery img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
     .admin-product-brief { padding: 9px 12px; border-left: 3px solid var(--mdt-orange); margin-bottom: 12px; background: var(--mdt-blue-tint); }
     .admin-product-brief > :last-child { margin-bottom: 0; }
     .admin-product-text { overflow: auto; overflow-wrap: anywhere; }
     .admin-product-text img { max-width: 100%; height: auto; }
     .admin-visibility { display: flex; flex-wrap: wrap; gap: 6px; }
+    .admin-promotion { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--promotion-line); border-radius: 5px; background: var(--promotion-bg); color: var(--promotion-ink); font-size: .81rem; font-weight: 750; }
+    .admin-promotion-selection { --promotion-bg: #e9f2ff; --promotion-line: #c3dbfb; --promotion-ink: #094c9c; }
+    .admin-promotion-deal { --promotion-bg: var(--mdt-warm); --promotion-line: #f3cf9e; --promotion-ink: #794507; }
+    .admin-promotion-bestseller { --promotion-bg: #e9eefa; --promotion-line: #c3cee8; --promotion-ink: var(--mdt-navy); }
+    .admin-promotion-new { --promotion-bg: #e3f5f6; --promotion-line: #b5dce1; --promotion-ink: #225765; }
+    .admin-promotion-price { --promotion-bg: #fbece6; --promotion-line: #ebcbbe; --promotion-ink: #873b21; }
     @media (max-width: 880px) {
         .admin-form-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
     }

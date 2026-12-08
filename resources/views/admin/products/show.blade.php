@@ -10,6 +10,13 @@
     @php
         $gallery = \App\Support\CatalogImages::gallery($product);
         $inStock = $product->stock_status === 'instock';
+        $promotions = [
+            'selection' => ['Notre sélection', 'ft-bookmark', 'selection'],
+            'dayDeals' => ['Offres du jour', 'ft-zap', 'deal'],
+            'top_ventes' => ['Meilleures ventes', 'ft-trending-up', 'bestseller'],
+            'nouveautes' => ['Nouveautés', 'ft-star', 'new'],
+            'best_price' => ['Meilleur prix', 'ft-tag', 'price'],
+        ];
     @endphp
 
     @include('admin.workspace-heading', [
@@ -22,16 +29,23 @@
         <div class="admin-form-column">
             <section class="card" aria-labelledby="product-photos">
                 <header class="card-header"><h2 class="card-title" id="product-photos">Photos</h2></header>
-                <div class="card-body">
+                <div class="card-body" data-product-gallery>
                     <div class="admin-detail-photo">
                         @include('user.layouts.product-image', ['itemProduct' => $product, 'imageLoading' => 'eager'])
+                        @if (count($gallery) > 1)
+                            <div class="admin-gallery-controls" data-gallery-controls hidden>
+                                <button type="button" data-gallery-step="-1" aria-label="Photo précédente"><i class="ft-chevron-left" aria-hidden="true"></i></button>
+                                <button type="button" data-gallery-step="1" aria-label="Photo suivante"><i class="ft-chevron-right" aria-hidden="true"></i></button>
+                            </div>
+                            <span class="admin-gallery-count" data-gallery-count role="status" aria-atomic="true">1 / {{ count($gallery) }}</span>
+                        @endif
                     </div>
                     @if (count($gallery) > 1)
-                        <div class="admin-product-gallery">
-                            @foreach (array_slice($gallery, 1) as $image)
-                                <a href="{{ $image }}" target="_blank" rel="noopener" aria-label="Ouvrir la photo {{ $loop->iteration + 1 }}">
+                        <div class="admin-product-gallery" role="group" aria-label="Vues du produit" data-gallery-thumbnails hidden>
+                            @foreach ($gallery as $image)
+                                <button type="button" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-label="Afficher la photo {{ $loop->iteration }} sur {{ $loop->count }}">
                                     <img src="{{ $image }}" alt="" loading="lazy">
-                                </a>
+                                </button>
                             @endforeach
                         </div>
                     @endif
@@ -66,8 +80,8 @@
             <section class="card" aria-labelledby="product-visibility">
                 <header class="card-header"><h2 class="card-title" id="product-visibility">Mise en avant</h2></header>
                 <div class="card-body admin-visibility">
-                    @forelse (array_filter(['selection' => 'Notre sélection', 'dayDeals' => 'Offres du jour', 'top_ventes' => 'Meilleures ventes', 'nouveautes' => 'Nouveautés', 'best_price' => 'Meilleur prix'], fn ($key) => $product->{$key}, ARRAY_FILTER_USE_KEY) as $label)
-                        <span class="badge badge-soft-primary">{{ $label }}</span>
+                    @forelse (array_filter($promotions, fn ($key) => $product->{$key}, ARRAY_FILTER_USE_KEY) as [$label, $icon, $tone])
+                        <span class="admin-promotion admin-promotion-{{ $tone }}"><i class="{{ $icon }}" aria-hidden="true"></i>{{ $label }}</span>
                     @empty
                         <p class="mb-0 text-muted">Ce produit ne figure dans aucune sélection.</p>
                     @endforelse
@@ -81,4 +95,10 @@
     </div>
 
     @include('admin.products.delete')
+@endsection
+
+@section('script')
+    @if (count($gallery) > 1)
+        <script src="{{ asset('assets/admin/js/mdt-product-gallery.js') }}" defer></script>
+    @endif
 @endsection
