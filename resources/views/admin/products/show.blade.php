@@ -210,7 +210,6 @@
 <script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/forms/select/form-select2.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/modal/components-modal.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/scripts/pages/ecommerce-product-details.js') }}"></script>
     <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
 
     <script>

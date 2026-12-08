@@ -55,7 +55,7 @@
                                             <thead>
                                                 <tr>
                                                     <th style="text-align: center; width: 40px;">
-                                                        <input type="checkbox" id="select-all-products" style="transform: scale(1.2); cursor: pointer;">
+                                                        <input type="checkbox" id="select-all-products" aria-label="Tout sélectionner" style="transform: scale(1.2); cursor: pointer;">
                                                     </th>
                                                     <th>N</th>
                                                     <th>Miniature</th>
@@ -72,7 +72,7 @@
                                                 @foreach ($products as $product)
                                                     <tr id="product-row-{{ $product->id }}" data-product-id="{{ $product->id }}">
                                                         <td style="text-align: center;">
-                                                            <input type="checkbox" class="product-checkbox select-checkbox"
+                                                            <input type="checkbox" class="product-checkbox select-checkbox" aria-label="Sélectionner {{ $product->name }}"
                                                                 value="{{ $product->id }}">
                                                         </td>
                                                         <td>{{ $loop->index + 1 }}</td>
@@ -118,7 +118,7 @@
                                                             <span class="dropdown">
                                                                 <button type="button" data-toggle="dropdown"
                                                                     aria-haspopup="true" aria-expanded="false"
-                                                                    class="btn-action-ghost dropdown-toggle">
+                                                                    class="btn-action-ghost dropdown-toggle" aria-label="Actions pour {{ $product->name }}" data-boundary="viewport">
                                                                     <i class="ft-settings"></i>
                                                                 </button>
                                                                 <span class="dropdown-menu dropdown-menu-right">

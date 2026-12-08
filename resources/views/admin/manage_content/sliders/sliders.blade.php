@@ -1,367 +1,71 @@
 @extends('admin.base')
 
 @section('title', 'Diaporama d’accueil')
+
 @section('head')
-
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/spinner/jquery.bootstrap-touchspin.css') }}">
-
-<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/ecommerce-cart.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/animate/animate.css') }}">
-
-{{-- File Upload  --}}
-     <link href="https://unpkg.com/filepond@^4/dist/filepond.css" rel="stylesheet" />
-     <link
-     href="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css"
-     rel="stylesheet"
-     />
+    @include('admin.manage_content.media-styles')
 @endsection
+
 @section('content')
+    @include('admin.workspace-heading', ['title' => 'Diaporama d’accueil', 'parents' => ['Page d’accueil' => route('admin.content.index')]])
+    @php
+        $slides = [1 => $slider1Setting, 2 => $slider2Setting, 3 => $slider3Setting];
+    @endphp
+    <nav class="nav admin-tabs mb-2" role="tablist" aria-label="Diapositives">
+        @foreach ($slides as $slot => $setting)
+            <a class="nav-link {{ $loop->first ? 'active' : '' }}" data-toggle="tab" id="slide-link-{{ $slot }}" href="#slide-{{ $slot }}" role="tab" aria-controls="slide-{{ $slot }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">Diapositive {{ $slot }}</a>
+        @endforeach
+    </nav>
+    <div class="tab-content">
+        @foreach ($slides as $slot => $setting)
+            <div class="tab-pane {{ $loop->first ? 'active' : '' }}" id="slide-{{ $slot }}" role="tabpanel" aria-labelledby="slide-link-{{ $slot }}">
+                <div class="admin-dashboard-grid">
+                    @include('admin.manage_content.media-card', [
+                        'uploadField' => 'slider' . $slot,
+                        'imagePath' => 'assets/user/images/slider/electronic/img_0' . $slot . '.png',
+                        'imageLabel' => 'Visuel de la diapositive ' . $slot,
+                        'imageSize' => '516 × 463',
+                    ])
 
-<div class="app-content content">
-    <div class="content-wrapper">
-        @include('admin.workspace-heading', ['title' => 'Diaporama d’accueil', 'parents' => ['Page d’accueil' => route('admin.content.index')]])
-
-        <div class="content-body">
-            <div class="shopping-cart">
-                <ul class="nav nav-tabs nav-justified">
-                    <li class="nav-item">
-                        <a class="nav-link active" id="shopping-cart" data-toggle="tab" aria-controls="shop-cart-tab" href="#shop-cart-tab" aria-expanded="false">Slider 1</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link " id="checkout" data-toggle="tab" aria-controls="checkout-tab" href="#checkout-tab" aria-expanded="true">Slider 2</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="complete-order" data-toggle="tab" aria-controls="comp-order-tab" href="#comp-order-tab" aria-expanded="false">Slider 3</a>
-                    </li>
-                </ul>
-                <div class="tab-content pt-1">
-                    <div class="tab-pane active" id="shop-cart-tab" aria-labelledby="shopping-cart">
-                        <div class="card">
-                            <div class="card-header">
-                                Ancien Slider :
-                            </div>
-                            <div class="card-content">
-                                <div class="card-body" style="text-align: center">
-                                    <img src="{{ asset('assets/user/images/slider/electronic/img_01.png') }}" width="40%" height="40%">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header text-center text-white" style="background: rgb(218, 218, 218)">
-                                <h4>Nouveau Slider 1</h4>
-                            </div>
-                            <div class="card-content p-3">
-                                <p class="text-muted text-center mb-3">La taille doit être : <strong>516 x 463</strong></p>
-                                <form method="POST" enctype="multipart/form-data" action="#" class="text-center">
-                                    @csrf
-                                    <input type="file" id="slider1" name="slider1" required class="form-control-file mb-3" accept="image/*">
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
-                            <form action="{{ route('admin.manage.sliders.upload-details', 1) }}" method="POST" id="product-form">
+                    <section class="card">
+                        <header class="card-header"><h2 class="card-title">Texte et lien</h2></header>
+                        <div class="card-body">
+                            <form class="form" action="{{ route('admin.manage.sliders.upload-details', $slot) }}" method="POST">
                                 @csrf
-                                <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
-                                    <h5 style="margin: 0; color: #333;">Détails Produit</h5>
+                                @php
+                                    $selectedProduct = $setting?->content;
+                                @endphp
+                                <div class="form-group">
+                                    <label for="slide-product-{{ $slot }}">Produit associé</label>
+                                <select id="slide-product-{{ $slot }}" name="product_id" class="form-control">
+                                    <option value="">Aucun produit associé</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" @selected($selectedProduct == $product->id)>{{ $product->name }}</option>
+                                    @endforeach
+                                </select>
                                 </div>
-                                <div class="card-content" style="padding: 20px;">
-                                    <div class="card-body">
-                                        <div>
-                                            <label for="product-select" style="color: #555; font-weight: bold;">Choisissez un produit :</label>
-                                            <select id="product-select" class="form-control mb-3" name="product_id">
-                                                <option disabled selected>-- Sélectionner un produit --</option>
-                                                @foreach ($products as $product)
-                                                    <option value="{{ $product->id }}"
-                                                        {{ $slider1Setting && $slider1Setting->content == $product->id ? 'selected' : '' }}
-                                                        >{{ Str::limit($product->name, 50, '...') }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="title" style="color: #555; font-weight: bold;">Titre :</label>
-                                            <input type="text" id="title" name="title" class="form-control" placeholder="Entrez le titre" value="{{ $slider1Setting->optional_content_1 ?? ''}}">
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="description" style="color: #555; font-weight: bold;">Description :</label>
-                                            <textarea id="description" name="description" class="form-control" rows="4" placeholder="Entrez la description">{{ $slider1Setting->optional_content_2 ?? ''}}</textarea>
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="button_name" style="color: #555; font-weight: bold;">Nom du Bouton :</label>
-                                            <input type="text" id="button_name" name="button_name" class="form-control" placeholder="Entrez le nom du bouton" value="{{ $slider1Setting->optional_content_3 ?? ''}}">
-                                        </div>
-
-                                    </div>
+                                <div class="form-group">
+                                    <label for="slide-title-{{ $slot }}">Titre</label>
+                                    <input type="text" id="slide-title-{{ $slot }}" class="form-control" name="title" value="{{ $setting?->optional_content_1 }}">
                                 </div>
-
-                                <div class="card-footer" style="text-align: right; padding: 15px;">
-                                    <button type="submit" class="btn btn-primary">Soumettre</button>
+                                <div class="form-group">
+                                    <label for="slide-description-{{ $slot }}">Description</label>
+                                    <textarea id="slide-description-{{ $slot }}" class="form-control" name="description" rows="3">{{ $setting?->optional_content_2 }}</textarea>
                                 </div>
+                                <div class="form-group">
+                                    <label for="slide-button-{{ $slot }}">Texte du bouton</label>
+                                    <input type="text" id="slide-button-{{ $slot }}" class="form-control" name="button_name" value="{{ $setting?->optional_content_3 }}">
+                                </div>
+                                <button class="btn btn-primary" type="submit">Enregistrer la diapositive</button>
                             </form>
                         </div>
-
-                        <div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
-                            <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
-                                <h5 style="margin: 0; color: #333;">Accès aux Détails</h5>
-                            </div>
-                            <div class="card-content" style="padding: 20px;">
-                                <div class="card-body">
-                                    <p style="color: #555; line-height: 1.6;">
-                                        Pour accéder au titre et à la description, veuillez vous diriger avec ce chemin :
-                                        <code style="background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px;">ressources/views/user/home.blade.php</code>
-                                        et se diriger vers les environ de ligne <strong>75</strong>.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                    <div class="tab-pane" id="checkout-tab" aria-expanded="true" role="tablist"  aria-labelledby="checkout">
-                        <div class="card">
-                            <div class="card-header">
-                                Ancien Slider :
-                            </div>
-                            <div class="card-content">
-                                <div class="card-body" style="text-align: center">
-                                    <img src="{{ asset('assets/user/images/slider/electronic/img_02.png') }}" width="40%" height="40%">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header text-center text-white" style="background: rgb(218, 218, 218)">
-                                <h4>Nouveau Slider 2</h4>
-                            </div>
-                            <div class="card-content p-3">
-                                <p class="text-muted text-center mb-3">La taille doit être : <strong>516 x 463</strong></p>
-                                <form method="POST" enctype="multipart/form-data" action="#" class="text-center">
-                                    @csrf
-                                    <input type="file" id="slider2" name="slider2" required class="form-control-file mb-3" accept="image/*">
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
-                            <form action="{{ route('admin.manage.sliders.upload-details', 2) }}" method="POST" id="product-form">
-                                @csrf
-                                <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
-                                    <h5 style="margin: 0; color: #333;">Détails Produit</h5>
-                                </div>
-                                <div class="card-content" style="padding: 20px;">
-                                    <div class="card-body">
-                                        <div>
-                                            <label for="product-select" style="color: #555; font-weight: bold;">Choisissez un produit :</label>
-                                            <select id="product-select" class="form-control mb-3" name="product_id">
-                                                <option disabled selected>-- Sélectionner un produit --</option>
-                                                @foreach ($products as $product)
-                                                    <option value="{{ $product->id }}"
-                                                        {{ $slider2Setting && $slider2Setting->content == $product->id ? 'selected' : '' }}
-                                                        >{{ Str::limit($product->name, 50, '...') }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="title" style="color: #555; font-weight: bold;">Titre :</label>
-                                            <input type="text" id="title" name="title" class="form-control" placeholder="Entrez le titre" value="{{ $slider2Setting->optional_content_1 ?? '' }}">
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="description" style="color: #555; font-weight: bold;">Description :</label>
-                                            <textarea id="description" name="description" class="form-control" rows="4" placeholder="Entrez la description">{{ $slider2Setting->optional_content_2 ?? '' }}</textarea>
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="button_name" style="color: #555; font-weight: bold;">Nom du Bouton :</label>
-                                            <input type="text" id="button_name" name="button_name" class="form-control" placeholder="Entrez le nom du bouton" value="{{ $slider2Setting->optional_content_3 ?? '' }}">
-                                        </div>
-
-                                    </div>
-                                </div>
-
-                                <div class="card-footer" style="text-align: right; padding: 15px;">
-                                    <button type="submit" class="btn btn-primary">Soumettre</button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
-                            <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
-                                <h5 style="margin: 0; color: #333;">Accès aux Détails</h5>
-                            </div>
-                            <div class="card-content" style="padding: 20px;">
-                                <div class="card-body">
-                                    <p style="color: #555; line-height: 1.6;">
-                                        Pour accéder au titre et à la description, veuillez vous diriger avec ce chemin :
-                                        <code style="background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px;">ressources/views/user/home.blade.php</code>
-                                        et se diriger vers les environ de ligne <strong>90</strong>.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane" id="comp-order-tab" aria-labelledby="complete-order">
-                        <div class="card">
-                            <div class="card-header">
-                                Ancien Slider :
-                            </div>
-                            <div class="card-content">
-                                <div class="card-body" style="text-align: center">
-                                    <img src="{{ asset('assets/user/images/slider/electronic/img_03.png') }}" width="40%" height="40%">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header text-center text-white" style="background: rgb(218, 218, 218)">
-                                <h4>Nouveau Slider 3</h4>
-                            </div>
-                            <div class="card-content p-3">
-                                <p class="text-muted text-center mb-3">La taille doit être : <strong>516 x 463</strong></p>
-                                <form method="POST" enctype="multipart/form-data" action="#" class="text-center">
-                                    @csrf
-                                    <input type="file" id="slider3" name="slider3" required class="form-control-file mb-3" accept="image/*">
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
-                            <form action="{{ route('admin.manage.sliders.upload-details', 3) }}" method="POST" id="product-form">
-                                @csrf
-                                <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
-                                    <h5 style="margin: 0; color: #333;">Détails Produit</h5>
-                                </div>
-                                <div class="card-content" style="padding: 20px;">
-                                    <div class="card-body">
-                                        <div>
-                                            <label for="product-select" style="color: #555; font-weight: bold;">Choisissez un produit :</label>
-                                            <select id="product-select" class="form-control mb-3" name="product_id">
-                                                <option disabled selected>-- Sélectionner un produit --</option>
-                                                @foreach ($products as $product)
-                                                    <option value="{{ $product->id }}"
-                                                        {{ $slider3Setting && $slider3Setting->content == $product->id ? 'selected' : '' }}
-                                                        >{{ Str::limit($product->name, 50, '...') }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="title" style="color: #555; font-weight: bold;">Titre :</label>
-                                            <input type="text" id="title" name="title" class="form-control" placeholder="Entrez le titre" value="{{ $slider3Setting->optional_content_1 ?? '' }}">
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="description" style="color: #555; font-weight: bold;">Description :</label>
-                                            <textarea id="description" name="description" class="form-control" rows="4" placeholder="Entrez la description">{{ $slider3Setting->optional_content_2 ?? '' }}</textarea>
-                                        </div>
-
-                                        <div class="mt-3">
-                                            <label for="button_name" style="color: #555; font-weight: bold;">Nom du Bouton :</label>
-                                            <input type="text" id="button_name" name="button_name" class="form-control" placeholder="Entrez le nom du bouton" value="{{ $slider3Setting->optional_content_3 ?? '' }}">
-                                        </div>
-
-                                    </div>
-                                </div>
-
-                                <div class="card-footer" style="text-align: right; padding: 15px;">
-                                    <button type="submit" class="btn btn-primary">Soumettre</button>
-                                </div>
-                            </form>
-                        </div>
-
-<div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
-                            <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
-                                <h5 style="margin: 0; color: #333;">Accès aux Détails</h5>
-                            </div>
-                            <div class="card-content" style="padding: 20px;">
-                                <div class="card-body">
-                                    <p style="color: #555; line-height: 1.6;">
-                                        Pour accéder au titre et à la description, veuillez vous diriger avec ce chemin :
-                                        <code style="background-color: #f0f0f0; padding: 2px 4px; border-radius: 3px;">ressources/views/user/home.blade.php</code>
-                                        et se diriger vers les environ de ligne <strong>105</strong>.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
+                    </section>
                 </div>
             </div>
-        </div>
+        @endforeach
     </div>
-</div>
-
 @endsection
 
 @section('script')
-
-    <script src="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.js"></script>
-    <script src="https://unpkg.com/filepond@^4/dist/filepond.js"></script>
-
-    <script>
-        FilePond.registerPlugin(FilePondPluginImagePreview);
-
-        // Slider 1
-        const slider1Input  = document.querySelector('#slider1');
-        const slider1Pond = FilePond.create(slider1Input);
-        slider1Pond.setOptions({
-            server: {
-                process: '{{ route('slider1.upload') }}',
-                revert: '{{ route('slider1.delete') }}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-            },
-            maxFiles: 1,
-        });
-
-        // Slider 2
-        const slider2Input  = document.querySelector('#slider2');
-        const slider2Pond = FilePond.create(slider2Input);
-        slider2Pond.setOptions({
-            server: {
-                process: '{{ route('slider2.upload') }}',
-                revert: '{{ route('slider2.delete') }}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-            },
-            maxFiles: 1,
-        });
-
-        // Slider 3
-        const slider3Input  = document.querySelector('#slider3');
-        const slider3Pond = FilePond.create(slider3Input);
-        slider3Pond.setOptions({
-            server: {
-                process: '{{ route('slider3.upload') }}',
-                revert: '{{ route('slider3.delete') }}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-            },
-            maxFiles: 1,
-        });
-    </script>
-
-<script src="{{ asset('assets/admin/js/resizer.js') }}"></script>
-    <script>
-      imageMapResize();
-    </script>
-
-    <!-- BEGIN Vendor JS-->
-
-<script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-
-<script src="{{ asset('assets/admin/js/scripts/pages/ecommerce-cart.js')}}"></script>
-
+    @include('admin.manage_content.media-scripts')
 @endsection

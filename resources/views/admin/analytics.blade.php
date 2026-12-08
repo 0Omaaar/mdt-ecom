@@ -1,575 +1,144 @@
 @extends('admin.base')
 
+@section('title', 'Statistiques de fréquentation')
+
 @section('head')
-    {{-- ===== Vendor CSS (same as admin/index) ===== --}}
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/vendors.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/charts/chartist.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/charts/chartist-plugin-tooltip.css') }}">
-
-    {{-- ===== Theme CSS ===== --}}
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/components.css') }}">
-
-    {{-- ===== Page CSS ===== --}}
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/menu/menu-types/vertical-menu-modern.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/fonts/simple-line-icons/style.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/dashboard-ecommerce.css') }}">
-
-    {{-- ===== Custom CSS ===== --}}
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/assets/css/style.css') }}">
-
-    {{-- ===== Chart.js CDN ===== --}}
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-    <style>
-        .analytics-header-title {
-            color: #1E9FF2;
-            margin-left: 5px;
-            font-size: 20px;
-            font-weight: bold;
-            padding: 10px 0;
-        }
-        .filter-form .form-control {
-            height: 36px;
-            font-size: 13px;
-            border-radius: 4px;
-        }
-        .filter-form .btn {
-            height: 36px;
-            font-size: 13px;
-            padding: 0 16px;
-        }
-        .chart-canvas-wrapper {
-            position: relative;
-            height: 280px;
-        }
-        .online-pulse {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #28D094;
-            margin-right: 6px;
-            animation: pulse-green 1.5s infinite;
-        }
-        @keyframes pulse-green {
-            0%   { box-shadow: 0 0 0 0 rgba(40,208,148,0.6); }
-            70%  { box-shadow: 0 0 0 8px rgba(40,208,148,0); }
-            100% { box-shadow: 0 0 0 0 rgba(40,208,148,0); }
-        }
-        .table-card thead th {
-            font-size: 12px;
-            text-transform: uppercase;
-            color: #626262;
-            border-top: none;
-        }
-        .table-card tbody td {
-            font-size: 13px;
-            vertical-align: middle;
-        }
-        .url-cell {
-            max-width: 220px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .flag-icon {
-            font-size: 16px;
-            margin-right: 4px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('assets/admin/vendors/css/charts/chartist.css') }}">
 @endsection
 
 @section('content')
-<!-- BEGIN: Content -->
-<div class="app-content content">
-    <div class="content-overlay"></div>
-    <div class="content-wrapper">
+    @include('admin.workspace-heading', [
+        'title' => 'Statistiques de fréquentation',
+        'action' => [
+            'url' => route('admin.analytics.export', ['start_date' => $startDate, 'end_date' => $endDate]),
+            'icon' => 'ft-download',
+            'label' => 'Exporter en CSV',
+        ],
+    ])
 
-        {{-- ====== PAGE HEADER ====== --}}
-        <div class="content-header row mb-0">
-            <div class="col-md-7 col-sm-12">
-                <h4 class="analytics-header-title">
-                    <i class="icon-chart" style="font-size:18px;"></i>
-                    &nbsp;Analytiques Visiteurs
-                </h4>
+    <form action="{{ route('admin.analytics') }}" method="GET" class="card card-body admin-filter-form mb-2" aria-label="Période des statistiques">
+        <label>Début de période<input type="date" name="start_date" class="form-control" value="{{ $startDate }}"></label>
+        <label>Fin de période<input type="date" name="end_date" class="form-control" value="{{ $endDate }}"></label>
+        <button type="submit" class="btn btn-primary"><i class="ft-filter" aria-hidden="true"></i> Appliquer</button>
+    </form>
+
+    @include('admin.workspace-kpis', ['label' => 'Statistiques pour la période sélectionnée', 'metrics' => [
+        ['Visites', $totalVisits, 'ft-activity'],
+        ['Visiteurs uniques', $uniqueVisitors, 'ft-users'],
+        ['Pages consultées', $totalPageViews, 'ft-file-text'],
+        ['Demandes de contact', $totalSubmissions, 'ft-mail'],
+    ]])
+
+    <div class="admin-dashboard-grid mb-2">
+        <section class="card" aria-labelledby="admin-traffic-title">
+            <div class="card-header"><h2 class="card-title" id="admin-traffic-title">Évolution des visites</h2></div>
+            <div class="card-body">
+                @if (!empty($chartVisits))
+                    <div id="visitsLineChart" class="admin-chart-box" role="img" aria-label="Courbe des visites par jour"></div>
+                    <details class="admin-chart-numbers">
+                        <summary>Voir les valeurs par jour</summary>
+                        <dl>
+                            @foreach ($chartDates as $index => $date)
+                                <div><dt>{{ $date }}</dt><dd>{{ $chartVisits[$index] }}</dd></div>
+                            @endforeach
+                        </dl>
+                    </details>
+                @else
+                    <p class="admin-data-empty">Aucune visite pour cette période.</p>
+                @endif
             </div>
-            <div class="col-md-5 col-sm-12 text-right">
-                <form action="{{ route('admin.analytics') }}" method="GET" class="form-inline justify-content-end filter-form">
-                    <input type="date" name="start_date" class="form-control mr-1" value="{{ $startDate }}">
-                    <span class="mr-1" style="color:#626262;">→</span>
-                    <input type="date" name="end_date" class="form-control mr-1" value="{{ $endDate }}">
-                    <button type="submit" class="btn btn-info mr-1">
-                        <i class="ft-filter"></i> Filtrer
-                    </button>
-
-                </form>
+        </section>
+        <section class="card" aria-labelledby="admin-countries-title">
+            <div class="card-header"><h2 class="card-title" id="admin-countries-title">Visites par pays</h2></div>
+            <div class="card-body">
+                @if (!empty($countryData))
+                    <ol class="admin-country-list">
+                        @foreach ($countryLabels as $index => $country)
+                            <li>
+                                <div><span>{{ $country ?: 'Pays inconnu' }}</span><strong>{{ $countryData[$index] }}</strong></div>
+                                <meter min="0" max="{{ max($countryData) }}" value="{{ $countryData[$index] }}" aria-label="{{ $country ?: 'Pays inconnu' }}"></meter>
+                            </li>
+                        @endforeach
+                    </ol>
+                @else
+                    <p class="admin-data-empty">Aucun pays enregistré pour cette période.</p>
+                @endif
             </div>
-        </div>
+        </section>
+    </div>
 
-        <div class="content-body">
+    @include('admin.workspace-kpis', ['label' => 'Activité récente', 'metrics' => [
+        ['En ligne · 5 dernières minutes', $onlineVisitors, 'ft-wifi'],
+        ['Visites aujourd’hui', $todayVisits, 'ft-clock'],
+        ['Visites cette semaine', $thisWeekVisits, 'ft-calendar'],
+        ['Visites ce mois-ci', $thisMonthVisits, 'ft-bar-chart-2'],
+    ]])
 
-            {{-- ====== ROW 1 — STAT CARDS ====== --}}
-            <p class="analytics-header-title">Statistiques Visiteurs</p>
-            <div class="row">
-
-                {{-- Online Now --}}
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="success">
-                                            <span class="online-pulse"></span>{{ $onlineVisitors }}
-                                        </h3>
-                                        <h6>En Ligne Maintenant</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-people success font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-success" role="progressbar" style="width: 100%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Total Visits --}}
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="info">{{ $totalVisits }}</h3>
-                                        <h6>Total Visites</h6>
-                                        <small style="color:#626262;">
-                                            Aujourd'hui: <strong>{{ $todayVisits }}</strong>
-                                            &nbsp;|&nbsp; Semaine: <strong>{{ $thisWeekVisits }}</strong>
-                                            &nbsp;|&nbsp; Mois: <strong>{{ $thisMonthVisits }}</strong>
-                                        </small>
-                                    </div>
-                                    <div>
-                                        <i class="icon-graph info font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-info" role="progressbar" style="width: 75%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Unique Visitors --}}
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="warning">{{ $uniqueVisitors }}</h3>
-                                        <h6>Visiteurs Uniques</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-user-following warning font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-warning" role="progressbar" style="width: 60%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Page Views --}}
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="danger">{{ $totalPageViews }}</h3>
-                                        <h6>Vues de Pages</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-eye danger font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-danger" role="progressbar" style="width: 80%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <div class="admin-dashboard-grid">
+        <section class="card" aria-labelledby="admin-pages-title">
+            <div class="card-header"><h2 class="card-title" id="admin-pages-title">Pages les plus visitées</h2></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th scope="col">Page</th><th scope="col">Vues</th></tr></thead>
+                    <tbody>
+                        @forelse ($topPages as $page)
+                            <tr>
+                                <th scope="row" class="admin-url"><a href="{{ $page->url }}" target="_blank" rel="noopener">{{ $page->page_title ?: $page->url }}</a><small>{{ $page->url }}</small></th>
+                                <td>{{ $page->views }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="2" class="text-center">Aucune page pour la période sélectionnée.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-            {{-- END ROW 1 --}}
-
-            {{-- ROW 2 — CONTACT + QUICK STATS --}}
-            <p class="analytics-header-title">Formulaires Contact</p>
-            <div class="row">
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="info">{{ $totalSubmissions }}</h3>
-                                        <h6>Soumissions Contact</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-envelope-open info font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-info" role="progressbar" style="width: 50%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="success">{{ $todayVisits }}</h3>
-                                        <h6>Visites Aujourd'hui</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-calendar success font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-success" role="progressbar" style="width: 40%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="warning">{{ $thisWeekVisits }}</h3>
-                                        <h6>Visites Cette Semaine</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-chart warning font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-warning" role="progressbar" style="width: 55%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3 col-lg-6 col-12">
-                    <div class="card pull-up">
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="media d-flex">
-                                    <div class="media-body text-left">
-                                        <h3 class="danger">{{ $thisMonthVisits }}</h3>
-                                        <h6>Visites Ce Mois</h6>
-                                    </div>
-                                    <div>
-                                        <i class="icon-globe danger font-large-2 float-right"></i>
-                                    </div>
-                                </div>
-                                <div class="progress progress-sm mt-1 mb-0 box-shadow-2">
-                                    <div class="progress-bar bg-gradient-x-danger" role="progressbar" style="width: 65%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            @if ($topPages->hasPages())
+                <div class="card-body">{{ $topPages->links('pagination::bootstrap-4') }}</div>
+            @endif
+        </section>
+        <section class="card" aria-labelledby="admin-recent-traffic-title">
+            <div class="card-header"><h2 class="card-title" id="admin-recent-traffic-title">Visiteurs récents</h2></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th scope="col">Pays / Ville</th><th scope="col">Adresse IP</th><th scope="col">Date</th><th scope="col">Pages</th></tr></thead>
+                    <tbody>
+                        @forelse ($recentVisitors as $visitor)
+                            <tr>
+                                <th scope="row">{{ $visitor->country ?: '—' }} @if($visitor->city && $visitor->city !== 'Unknown')<small class="d-block">{{ $visitor->city }}</small>@endif</th>
+                                <td><code>{{ $visitor->ip_address }}</code></td>
+                                <td>{{ $visitor->created_at->diffForHumans() }}</td>
+                                <td>{{ $visitor->page_views_count }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="text-center">Aucun visiteur enregistré.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-            {{-- END ROW 2 --}}
-
-            {{-- ROW 3 — CHARTS --}}
-            <div class="row">
-                {{-- Line Chart — Visits over time --}}
-                <div class="col-xl-8 col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title" style="color:#2c3e50;">
-                                <i class="icon-graph" style="color:#1E9FF2;"></i>
-                                &nbsp;Visites au fil du temps
-                            </h4>
-                            <a class="heading-elements-toggle"><i class="la la-ellipsis-v font-medium-3"></i></a>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-body" style="padding-bottom: 10px;">
-                                <div class="chart-canvas-wrapper">
-                                    <canvas id="visitsLineChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Doughnut Chart — Visits by Country --}}
-                <div class="col-xl-4 col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title" style="color:#2c3e50;">
-                                <i class="icon-globe" style="color:#1E9FF2;"></i>
-                                &nbsp;Visites par Pays
-                            </h4>
-                            <a class="heading-elements-toggle"><i class="la la-ellipsis-v font-medium-3"></i></a>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="chart-canvas-wrapper" style="height:240px;">
-                                    <canvas id="countryDoughnutChart"></canvas>
-                                </div>
-                                {{-- Country list --}}
-                                <div class="mt-1">
-                                    @foreach(array_slice(array_combine($countryLabels, $countryData), 0, 5, true) as $country => $count)
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span style="font-size:13px;">{{ $country }}</span>
-                                        <span class="badge badge-pill badge-info">{{ $count }}</span>
-                                    </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {{-- END ROW 3 --}}
-
-            {{-- ROW 4 — TABLES --}}
-            <div class="row">
-                {{-- Top Pages --}}
-                <div class="col-xl-6 col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title" style="color:#2c3e50;">
-                                <i class="icon-fire" style="color:#FF4961;"></i>
-                                &nbsp;Pages les plus visitées
-                            </h4>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-hover table-card mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>#</th>
-                                                <th>URL</th>
-                                                <th>Titre</th>
-                                                <th>Vues</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @forelse($topPages as $i => $page)
-                                            <tr>
-                                                <td>{{ $i + 1 }}</td>
-                                                <td class="url-cell">
-                                                    <a href="{{ $page->url }}" target="_blank" title="{{ $page->url }}">
-                                                        {{ $page->url }}
-                                                    </a>
-                                                </td>
-                                                <td>{{ $page->page_title ?? '—' }}</td>
-                                                <td>
-                                                    <span class="badge badge-pill badge-info">{{ $page->views }}</span>
-                                                </td>
-                                            </tr>
-                                            @empty
-                                            <tr>
-                                                <td colspan="4" class="text-center text-muted py-3">
-                                                    Aucune donnée pour la période sélectionnée
-                                                </td>
-                                            </tr>
-                                            @endforelse
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="mt-2 d-flex justify-content-center">
-                                    {{ $topPages->links('pagination::bootstrap-4') }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Recent Visitors --}}
-                <div class="col-xl-6 col-lg-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title" style="color:#2c3e50;">
-                                <i class="icon-user-following" style="color:#28D094;"></i>
-                                &nbsp;Visiteurs Récents
-                            </h4>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-hover table-card mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Pays / Ville</th>
-                                                <th>IP</th>
-                                                <th>Date</th>
-                                                <th>Pages</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @forelse($recentVisitors as $visitor)
-                                            <tr>
-                                                <td>
-                                                    <strong>{{ $visitor->country }}</strong>
-                                                    @if($visitor->city && $visitor->city !== 'Unknown')
-                                                        <br><small class="text-muted">{{ $visitor->city }}</small>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    <code style="font-size:11px;">{{ $visitor->ip_address }}</code>
-                                                </td>
-                                                <td>
-                                                    <small>{{ $visitor->created_at->diffForHumans() }}</small>
-                                                </td>
-                                                <td>
-                                                    <span class="badge badge-pill badge-success">{{ $visitor->page_views_count }}</span>
-                                                </td>
-                                            </tr>
-                                            @empty
-                                            <tr>
-                                                <td colspan="4" class="text-center text-muted py-3">
-                                                    Aucun visiteur enregistré
-                                                </td>
-                                            </tr>
-                                            @endforelse
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="mt-2 d-flex justify-content-center">
-                                    {{ $recentVisitors->links('pagination::bootstrap-4') }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {{-- END ROW 4 --}}
-
-        </div>{{-- end content-body --}}
-    </div>{{-- end content-wrapper --}}
-</div>
-<!-- END: Content -->
+            @if ($recentVisitors->hasPages())
+                <div class="card-body">{{ $recentVisitors->links('pagination::bootstrap-4') }}</div>
+            @endif
+        </section>
+    </div>
 @endsection
 
-
 @section('script')
-    {{-- ===== Vendor JS (same as admin/index) ===== --}}
-    <script src="{{ asset('assets/admin/vendors/js/vendors.min.js') }}"></script>
-
-    {{-- ===== Theme JS ===== --}}
-    <script src="{{ asset('assets/admin/js/core/app-menu.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/core/app.js') }}"></script>
-
-    {{-- ===== Charts ===== --}}
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            // ── 1. Line Chart — Visits over time ──────────────────────────────
-            var ctxLine = document.getElementById('visitsLineChart');
-            if (ctxLine) {
-                new Chart(ctxLine, {
-                    type: 'line',
-                    data: {
-                        labels: {!! json_encode($chartDates) !!},
-                        datasets: [{
-                            label: 'Visites',
-                            data: {!! json_encode($chartVisits) !!},
-                            borderColor: '#1E9FF2',
-                            backgroundColor: 'rgba(30, 159, 242, 0.08)',
-                            borderWidth: 2.5,
-                            pointBackgroundColor: '#1E9FF2',
-                            pointRadius: 3,
-                            fill: true,
-                            tension: 0.45
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false }
-                        },
-                        scales: {
-                            x: {
-                                grid: { color: 'rgba(0,0,0,0.05)' },
-                                ticks: { color: '#626262', font: { size: 11 } }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                grid: { color: 'rgba(0,0,0,0.05)' },
-                                ticks: {
-                                    color: '#626262',
-                                    font: { size: 11 },
-                                    precision: 0
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-
-            // ── 2. Doughnut Chart — Visits by Country ─────────────────────────
-            var ctxDoughnut = document.getElementById('countryDoughnutChart');
-            if (ctxDoughnut) {
-                new Chart(ctxDoughnut, {
-                    type: 'doughnut',
-                    data: {
-                        labels: {!! json_encode($countryLabels) !!},
-                        datasets: [{
-                            data: {!! json_encode($countryData) !!},
-                            backgroundColor: [
-                                '#1E9FF2', '#28D094', '#FF4961', '#FF9149',
-                                '#666EE8', '#28a745', '#dc3545', '#ffc107',
-                                '#17a2b8', '#6c757d'
-                            ],
-                            borderWidth: 2,
-                            borderColor: '#fff'
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '65%',
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    color: '#626262',
-                                    font: { size: 11 },
-                                    padding: 10,
-                                    boxWidth: 12
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-
-        });
-    </script>
+    @if (!empty($chartVisits))
+        <script src="{{ asset('assets/admin/vendors/js/charts/chartist.min.js') }}"></script>
+        <script>
+            const visitDates = @json($chartDates);
+            new Chartist.Line('#visitsLineChart', {
+                labels: visitDates,
+                series: [@json($chartVisits)]
+            }, {
+                height: 205,
+                low: 0,
+                showArea: true,
+                lineSmooth: false,
+                chartPadding: { right: 12 },
+                axisX: { labelInterpolationFnc: (day, index) => index % Math.max(1, Math.ceil(visitDates.length / 8)) === 0 ? day : '' },
+                axisY: { onlyInteger: true, offset: 28 }
+            });
+        </script>
+    @endif
 @endsection
