@@ -1,0 +1,19 @@
+:root {
+    --mdt-blue: #0063D1;
+    --mdt-blue-hover: #004FA9;
+    --mdt-navy: #102B52;
+    --mdt-ink: #142641;
+    --mdt-orange: #F4A238;
+    --mdt-warm: #FFF3E1;
+    --mdt-blue-tint: #EDF5FF;
+    --mdt-line: #D8E3EF;
+    --mdt-surface: #F5F8FC;
+    --mdt-muted: #465C76;
+}
+
+.mdt-brand-logo {
+    display: block;
+    width: 176px;
+    max-width: 100%;
+    height: auto;
+}

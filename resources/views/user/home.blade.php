@@ -46,70 +46,71 @@
 @section('content')
 <main class="store-home">
     <div class="store-width">
-        <section class="store-home-hero" aria-label="À la une">
-            <h1 class="sr-only">Mobidigitech, boutique informatique au Maroc</h1>
-            <div class="store-hero-slider">
-                @foreach ([
-                    [$slider1, 'img_01.png', 'Le bon matériel change tout.', 'Ordinateurs, accessoires et équipement informatique à Témara et partout au Maroc.'],
-                    [$slider2, 'img_02.png', 'Votre bureau, à votre façon.', 'Composez un espace de travail qui vous ressemble.'],
-                    [$slider3, 'img_03.png', 'Prêt pour la prochaine partie ?', 'Retrouvez notre sélection de matériel gaming.'],
-                ] as [$slide, $image, $title, $description])
-                    <div>
-                        <article class="store-hero-slide">
-                            <div class="store-hero-copy">
-                                <span class="store-kicker"><span></span> La boutique informatique</span>
-                                <h2>{{ $slide->optional_content_1 ?? $title }}</h2>
-                                <p>{{ $slide->optional_content_2 ?? $description }}</p>
-                                <a class="store-button store-button-accent" href="{{ !empty($slide->content) ? route('product', $slide->content) : route('products') }}">
-                                    {{ $slide->optional_content_3 ?? 'Explorer le catalogue' }} <i class="far fa-arrow-right" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                            <div class="store-hero-art">
-                                <img src="{{ asset('assets/user/images/slider/electronic/' . $image) }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}" data-store-image>
-                            </div>
-                        </article>
+        <div class="store-hero-layout">
+            @if ($categories->isNotEmpty())
+                <aside class="store-home-categories" aria-labelledby="store-categories">
+                    <div class="store-aisle-heading">
+                        <h2 id="store-categories"><i class="far fa-th-large" aria-hidden="true"></i> Nos rayons</h2>
                     </div>
-                @endforeach
-            </div>
-        </section>
-
-        @if ($categories->isNotEmpty())
-            <section class="store-section" aria-labelledby="store-categories">
-                <div class="store-section-heading">
-                    <h2 id="store-categories">Par rayon</h2>
-                    <a class="store-text-link" href="{{ route('products') }}">Tous les produits <i class="far fa-arrow-right" aria-hidden="true"></i></a>
-                </div>
-                <div class="store-category-grid">
-                    @foreach ($categories as $category)
-                        <article class="store-category">
-                            <a class="store-category-link category-link" data-id="{{ $category->id }}" href="{{ route('products', ['category' => $category->id]) }}">
-                                @if ($category->image)
-                                    <img src="{{ asset('images/categories/' . $category->image) }}" alt="" loading="lazy" data-store-image>
-                                @else
-                                    <i class="far fa-th-large" aria-hidden="true"></i>
+                    <div class="store-category-grid">
+                        @foreach ($categories as $category)
+                            <article class="store-category">
+                                <a class="store-category-link category-link" data-id="{{ $category->id }}" href="{{ route('products', ['category' => $category->id]) }}">
+                                    @if ($category->image)
+                                        <img src="{{ \App\Support\CatalogImages::library('categories', $category->image) }}" alt="" loading="lazy" data-store-image>
+                                    @else
+                                        <i class="far fa-th-large" aria-hidden="true"></i>
+                                    @endif
+                                    <span>{{ $category->name }}</span>
+                                    @if ($category->subCategories->isEmpty())
+                                        <i class="far fa-arrow-right store-category-arrow" aria-hidden="true"></i>
+                                    @endif
+                                </a>
+                                @if ($category->subCategories->isNotEmpty())
+                                    <details>
+                                        <summary aria-label="Sous-catégories de {{ $category->name }}" title="Voir les sous-catégories"><i class="far fa-chevron-down" aria-hidden="true"></i></summary>
+                                        @foreach ($category->subCategories as $subcategory)
+                                            <a class="subcategory-link" data-id="{{ $subcategory->name }}" href="{{ route('products', ['subcategory' => $subcategory->name]) }}">{{ $subcategory->name }}</a>
+                                        @endforeach
+                                    </details>
                                 @endif
-                                <span>{{ $category->name }}</span>
-                                <i class="far fa-arrow-right" aria-hidden="true"></i>
-                            </a>
-                            @if ($category->subCategories->isNotEmpty())
-                                <details>
-                                    <summary>Sous-catégories</summary>
-                                    @foreach ($category->subCategories as $subcategory)
-                                        <a class="subcategory-link" data-id="{{ $subcategory->name }}" href="{{ route('products', ['subcategory' => $subcategory->name]) }}">{{ $subcategory->name }}</a>
-                                    @endforeach
-                                </details>
-                            @endif
-                        </article>
+                            </article>
+                        @endforeach
+                    </div>
+                </aside>
+            @endif
+            <section class="store-home-hero" aria-label="À la une">
+                <h1 class="sr-only">Mobidigitech, boutique informatique au Maroc</h1>
+                <div class="store-hero-slider">
+                    @foreach ([
+                        [$slider1, 'img_01.png', 'Informatique et équipements', 'PC portables, ordinateurs de bureau et accessoires. En boutique à Témara et en livraison au Maroc.'],
+                        [$slider2, 'img_02.png', 'Équipez votre bureau', 'Composez un espace de travail qui vous ressemble.'],
+                        [$slider3, 'img_03.png', 'Matériel et accessoires gaming', 'Retrouvez notre sélection de matériel gaming.'],
+                    ] as [$slide, $image, $title, $description])
+                        <div>
+                            <article class="store-hero-slide">
+                                <div class="store-hero-copy">
+                                    <h2>{{ $slide->optional_content_1 ?? $title }}</h2>
+                                    <p>{{ $slide->optional_content_2 ?? $description }}</p>
+                                    <a class="store-button store-button-accent" href="{{ !empty($slide->content) ? route('product', $slide->content) : route('products') }}">
+                                        {{ $slide->optional_content_3 ?? 'Explorer le catalogue' }} <i class="far fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                                <div class="store-hero-art">
+                                    <img src="{{ asset('assets/user/images/slider/electronic/' . $image) }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}" data-store-image>
+                                </div>
+                            </article>
+                        </div>
                     @endforeach
                 </div>
             </section>
-        @endif
+        </div>
 
         <section class="store-section store-deals" id="deals_section" aria-labelledby="store-deals-title">
             <div class="store-section-heading">
                 <h2 id="store-deals-title">Offres du jour</h2>
                 @if ($dayDeals->isNotEmpty())
-                    <span class="store-countdown"><i class="far fa-clock" aria-hidden="true"></i><span data-countdown="{{ \Carbon\Carbon::tomorrow()->toIso8601String() }}" aria-label="Temps restant"></span></span>
+                    <span class="store-countdown"><i class="far fa-clock" aria-hidden="true"></i><span data-countdown="{{ \Carbon\Carbon::tomorrow()->getTimestamp() * 1000 }}" aria-label="Temps restant"></span></span>
                 @endif
             </div>
             @if ($dayDeals->isNotEmpty())

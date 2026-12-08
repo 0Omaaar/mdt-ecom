@@ -39,7 +39,7 @@ $('.store-hero-slider').slick({
 });
 
 $('[data-countdown]').each(function () {
-    $(this).countdown($(this).data('countdown'), function (event) {
+    $(this).countdown(new Date(Number(this.dataset.countdown)), function (event) {
         $(this).text(event.strftime('%H h %M min %S s'));
     });
 });

@@ -5,7 +5,7 @@
 @section('content')
     <h1 style="font-size:24px;line-height:1.2;margin:0 0 14px;">Bonjour {{ $contact->name }},</h1>
     <p>Merci de nous avoir contacté à propos de <strong>{{ $contact->subject }}</strong>.</p>
-    <div style="padding:12px 14px;background:#f0f3eb;border-left:3px solid #78936e;">
+    <div style="padding:12px 14px;background:#EDF5FF;border-left:3px solid #0063D1;">
         <strong>Votre message</strong>
         <p style="margin:6px 0 0;white-space:pre-line;">{{ $contact->message }}</p>
     </div>

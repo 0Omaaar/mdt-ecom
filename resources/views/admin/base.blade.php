@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Administration') | Mobidigitech</title>
+    <link rel="stylesheet" href="{{ asset('assets/mdt-brand.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/admin/vendors/css/vendors.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/admin/css/bootstrap.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/admin/css/bootstrap-extended.css') }}">
@@ -19,7 +20,7 @@
     <header class="admin-topbar">
         <div class="admin-topbar-brand">
             <button type="button" class="admin-topbar-button admin-nav-toggle" aria-controls="admin-navigation" aria-expanded="false" aria-label="Ouvrir le menu"><i class="ft-menu" aria-hidden="true"></i></button>
-            <a class="admin-wordmark" href="{{ route('admin.index') }}" aria-label="Mobidigitech, tableau de bord">mobi<span>digi</span>tech<span class="admin-wordmark-dot">.</span></a>
+            <a class="admin-wordmark" href="{{ route('admin.index') }}" aria-label="Mobidigitech, tableau de bord">@include('user.layouts.brand-logo')</a>
         </div>
         <div class="admin-topbar-actions">
             <a class="admin-topbar-button admin-store-link" href="{{ route('home') }}" target="_blank" rel="noopener" aria-label="Ouvrir la boutique dans un nouvel onglet"><i class="ft-external-link" aria-hidden="true"></i><span>Voir la boutique</span></a>

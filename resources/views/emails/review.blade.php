@@ -5,7 +5,7 @@
 @section('content')
     <h1 style="font-size:24px;line-height:1.2;margin:0 0 14px;">Bonjour {{ $review->name }},</h1>
     <p>Merci d'avoir pris le temps de nous envoyer votre avis concernant notre produit <strong>{{ $review->product->name }}</strong>.</p>
-    <div style="padding:12px 14px;background:#f0f3eb;border-left:3px solid #78936e;">
+    <div style="padding:12px 14px;background:#EDF5FF;border-left:3px solid #0063D1;">
         <strong>Votre avis</strong>
         <p style="margin:6px 0;"><strong>{{ $review->subject }}</strong></p>
         <p style="margin:0;white-space:pre-line;">{{ $review->message }}</p>

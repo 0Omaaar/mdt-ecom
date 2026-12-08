@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title')</title>
 </head>
-<body style="margin:0;padding:0;background:#f5f4ed;color:#181b16;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f4ed;">
+<body style="margin:0;padding:0;background:#F5F8FC;color:#142641;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F8FC;">
         <tr>
             <td align="center" style="padding:18px 10px;">
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#fff;border:1px solid #dce2d8;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#fff;border:1px solid #D8E3EF;">
                     <tr>
-                        <td style="padding:18px 22px;background:#1d281f;color:#fff;font-size:24px;font-weight:bold;letter-spacing:-1px;">
-                            <a href="{{ route('home') }}" style="color:#fff;text-decoration:none;">mobidigitech<span style="color:#d9f24b;">.</span></a>
+                        <td style="padding:12px 22px;background:#fff;border-top:4px solid #0063D1;border-bottom:1px solid #D8E3EF;">
+                            <a href="{{ route('home') }}"><img src="{{ asset('images/images/Login/newlogo.png') }}" alt="Mobidigitech" width="176" style="display:block;width:176px;height:auto;border:0;"></a>
                         </td>
                     </tr>
                     <tr>

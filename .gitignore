@@ -22,3 +22,4 @@ yarn-error.log
 
 # Uploaded product images (user-generated, not part of source code)
 /public/images/products/
+/public/images/images/products/

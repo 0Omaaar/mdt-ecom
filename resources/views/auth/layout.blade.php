@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') | Mobidigitech</title>
+    <link rel="stylesheet" href="{{ asset('assets/mdt-brand.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-store.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-journey.css') }}">
 </head>
 <body class="store-auth">
     <main class="store-auth-layout">
         <section class="store-auth-main">
-            <a class="store-wordmark" href="{{ route('home') }}" aria-label="Mobidigitech, accueil">mobi<span>digi</span>tech<span class="wordmark-dot">.</span></a>
+            <a class="store-wordmark" href="{{ route('home') }}" aria-label="Mobidigitech, accueil">@include('user.layouts.brand-logo')</a>
             <div class="store-auth-content">
                 @if (session('error'))
                     <p class="store-notice store-notice-error" role="alert">{{ session('error') }}</p>

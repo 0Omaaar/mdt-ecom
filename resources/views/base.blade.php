@@ -20,7 +20,7 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="@yield('seo_title', 'Mobidigitech | Marketplace eCommerce Maroc')">
     <meta property="og:description" content="@yield('seo_description', 'Mobidigitech - Votre partenaire eCommerce au Maroc.')">
-    <meta property="og:image" content="@yield('og_image', asset('assets/user/images/logo/logo.png'))">
+    <meta property="og:image" content="@yield('og_image', asset('images/images/Login/newlogo.png'))">
     <meta property="og:site_name" content="Mobidigitech">
     <meta property="og:locale" content="fr_MA">
 
@@ -29,12 +29,13 @@
     <meta name="twitter:url" content="{{ url()->current() }}">
     <meta name="twitter:title" content="@yield('seo_title', 'Mobidigitech | Marketplace eCommerce Maroc')">
     <meta name="twitter:description" content="@yield('seo_description', 'Mobidigitech - Votre partenaire eCommerce au Maroc.')">
-    <meta name="twitter:image" content="@yield('og_image', asset('assets/user/images/logo/logo.png'))">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/images/Login/newlogo.png'))">
 
     @yield('seo_schema')
 
 
-    <link rel="icon" href="{{ asset('assets/user/images/logo/logo_16_2x.png') }}">
+    <link rel="icon" href="{{ asset('images/images/Login/newlogo.png') }}">
+    <link rel="stylesheet" href="{{ asset('assets/mdt-brand.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/slick.css') }}">
@@ -57,7 +58,7 @@
         </div>
         <div class="store-masthead store-width">
             <button class="store-icon store-menu-trigger" type="button" data-store-dialog="store-menu" aria-label="Ouvrir le menu"><i class="far fa-bars" aria-hidden="true"></i></button>
-            <a class="store-wordmark" href="{{ route('home') }}" aria-label="Mobidigitech, accueil">mobi<span>digi</span>tech<span class="wordmark-dot">.</span></a>
+            <a class="store-wordmark" href="{{ route('home') }}" aria-label="Mobidigitech, accueil">@include('user.layouts.brand-logo')</a>
 
             <form class="store-search" role="search" action="javascript:void(0);" onsubmit="searchProductsByName()">
                 <label class="sr-only" for="search">Rechercher un produit</label>
@@ -107,7 +108,7 @@
     <footer class="store-footer">
         <div class="store-width store-footer-grid">
             <div>
-                <a class="store-wordmark" href="{{ route('home') }}">mobi<span>digi</span>tech<span class="wordmark-dot">.</span></a>
+                <a class="store-wordmark" href="{{ route('home') }}">@include('user.layouts.brand-logo')</a>
                 <p>Informatique, accessoires et services à Témara.</p>
                 <a href="tel:+212808576413">080 857 64 13</a>
                 <div class="store-social">

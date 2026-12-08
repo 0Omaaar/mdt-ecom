@@ -5,9 +5,7 @@
 @section('seo_keywords', $product->name . ', ' . ($product->category->name ?? 'produit') . ', Mobidigitech Témara, Mobidigitech Rabat, boutique informatique Témara, livraison Témara, Maroc')
 @section('og_type', 'product')
 @php
-    $productImage = $product->dolibarr_id
-        ? asset('productsDolibarr/' . $product->dolibarr_id . '/' . $product->image)
-        : asset('images/products/' . $product->id . '/' . $product->image);
+    $productImage = \App\Support\CatalogImages::thumbnail($product);
 @endphp
 @section('og_image', $productImage)
 
@@ -51,13 +49,7 @@
 @section('content')
 <main class="store-width store-page">
     @php
-        $galleryDirectory = $product->dolibarr_id ? 'productsDolibarr/' . $product->dolibarr_id : 'images/products/' . $product->id;
-        $galleryFiles = $product->dolibarr_id ? $dolibarrImages : $product->images->pluck('path')->all();
-        $imagePlaceholder = asset('assets/user/images/mdt-placeholder.png');
-        $galleryImages = [$product->image ? asset($galleryDirectory . '/' . $product->image) : $imagePlaceholder];
-        foreach ($galleryFiles as $galleryFile) {
-            $galleryImages[] = asset($galleryDirectory . '/' . $galleryFile);
-        }
+        $galleryImages = \App\Support\CatalogImages::gallery($product) ?: [$productImage];
         $inStock = $product->stock_status === 'instock';
     @endphp
     @include('user.layouts.under-header', ['currentPage' => $product->name, 'breadcrumbLinks' => ['Catalogue' => route('products')]])
