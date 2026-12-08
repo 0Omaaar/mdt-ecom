@@ -1,4 +1,13 @@
+@font-face {
+    font-family: "Manrope";
+    src: url("fonts/manrope/Manrope-Variable.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 :root {
+    --mdt-font: "Manrope", "Segoe UI", sans-serif;
     --mdt-blue: #0063D1;
     --mdt-blue-hover: #004FA9;
     --mdt-navy: #102B52;
