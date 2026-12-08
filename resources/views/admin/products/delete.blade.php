@@ -20,7 +20,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title"><i class="la la-trash text-danger"></i> Supprimer Produit</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

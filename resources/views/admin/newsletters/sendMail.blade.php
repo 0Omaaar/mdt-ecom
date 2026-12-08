@@ -1,9 +1,9 @@
-<div class="modal text-left" style="margin-top: 0%" id="sendEmail" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal text-left" id="sendEmail" tabindex="-1" role="dialog" aria-label="Envoyer un e-mail" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="myModalLabel62">Envoyer Email</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

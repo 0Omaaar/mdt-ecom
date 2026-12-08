@@ -1,34 +1,18 @@
 @extends('admin.base')
+
+@section('title', 'Fiche produit')
 @section('head')
-    <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/vendors.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/selects/select2.min.css') }}">
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
-    <!-- END: Vendor CSS-->
 
-    <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/components.css') }}">
-    <!-- END: Theme CSS-->
-
-    <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/css/core/menu/menu-types/vertical-menu-modern.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/invoice.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/animate/animate.css') }}">
-    <!-- END: Page CSS-->
 
-    <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/assets/css/style.css') }}">
-    <!-- END: Custom CSS-->
-
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/ecommerce-shop.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/ecommerce-shop.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/forms/checkboxes-radios.css') }}">
 
     @include('admin.products._styles')
@@ -45,25 +29,11 @@
     </style>
 @endsection
 
-
 @section('content')
     <div class="app-content content">
-        <div class="content-overlay"></div>
         <div class="content-wrapper">
-            <div class="content-header row">
-                <div class="content-header-left col-md-6 col-12 mb-2 breadcrumb-new">
-                    <h3 class="content-header-title mb-0 page-heading">
-                        <span class="icon-wrap"><i class="la la-eye"></i></span> Détails Produit
-                    </h3>
-                    <div class="row breadcrumbs-top d-inline-block">
-                        <div class="breadcrumb-wrapper col-12">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="{{ route('admin.products.index') }}">Liste des Produits</a></li>
-                                <li class="breadcrumb-item active">Details Produit</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
+            <div class="admin-detail-heading">
+                @include('admin.workspace-heading', ['title' => $product->name, 'parents' => ['Produits' => route('admin.products.index')]])
                 <div class="content-header-right col-md-6 col-12 mb-2 text-right">
                     <a href="{{ route('admin.products.index') }}" class="btn btn-warning btn-sm">
                         <i class="la la-arrow-left"></i> Retour
@@ -232,20 +202,12 @@
 @section('script')
     @include('admin.products._scripts_common')
 
-    <!-- BEGIN: Vendor JS-->
-    <script src="{{ asset('assets/admin/vendors/js/vendors.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/forms/select/select2.full.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/tables/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/tables/datatable/dataTables.bootstrap4.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-    <!-- END: Vendor JS-->
 
-    <!-- BEGIN: Theme JS-->
-    <script src="{{ asset('assets/admin/js/core/app-menu.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/core/app.js') }}"></script>
-    <!-- END: Theme JS-->
-
-    <script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
+<script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/forms/select/form-select2.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/modal/components-modal.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/pages/ecommerce-product-details.js') }}"></script>
@@ -278,7 +240,7 @@
                     editModalContentEl.innerHTML = `
                         <div class="modal-header">
                             <h4 class="modal-title text-danger"><i class="la la-exclamation-triangle"></i> Erreur</h4>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body"><p class="mb-0">${err.message}</p></div>`;
                 });

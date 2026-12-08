@@ -1,36 +1,19 @@
 @extends('admin.base')
+
+@section('title', 'Diaporama d’accueil')
 @section('head')
-    <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/vendors.min.css') }}">
 
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/spinner/jquery.bootstrap-touchspin.css') }}">
-    <!-- END: Vendor CSS-->
 
-    <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/components.css') }}">
-    <!-- END: Theme CSS-->
-
-    <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/css/core/menu/menu-types/vertical-menu-modern.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/ecommerce-cart.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/animate/animate.css') }}">
 
-    <!-- END: Page CSS-->
-
-    <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/assets/css/style.css') }}">
-    <!-- END: Custom CSS-->
-
-     {{-- File Upload  --}}
+{{-- File Upload  --}}
      <link href="https://unpkg.com/filepond@^4/dist/filepond.css" rel="stylesheet" />
      <link
      href="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css"
@@ -40,21 +23,9 @@
 @section('content')
 
 <div class="app-content content">
-    <div class="content-overlay"></div>
     <div class="content-wrapper">
-        <div class="content-header row">
-            <div class="content-header-left col-md-6 col-12 mb-2 breadcrumb-new">
-                <h3 class="content-header-title mb-0 d-inline-block">Sliders</h3>
-                <div class="row breadcrumbs-top d-inline-block">
-                    <div class="breadcrumb-wrapper col-12">
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="{{ route('admin.content.index') }}">Gestion de Contenu</a>
-                            </li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @include('admin.workspace-heading', ['title' => 'Diaporama d’accueil', 'parents' => ['Page d’accueil' => route('admin.content.index')]])
+
         <div class="content-body">
             <div class="shopping-cart">
                 <ul class="nav nav-tabs nav-justified">
@@ -307,8 +278,7 @@
                             </form>
                         </div>
 
-
-                        <div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
+<div class="card" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
                             <div class="card-header" style="background-color: #f5f5f5; padding: 15px; border-bottom: 1px solid #e0e0e0;">
                                 <h5 style="margin: 0; color: #333;">Accès aux Détails</h5>
                             </div>
@@ -331,7 +301,6 @@
 </div>
 
 @endsection
-
 
 @section('script')
 
@@ -384,29 +353,15 @@
         });
     </script>
 
-
-
-    <script src="{{ asset('assets/admin/js/resizer.js') }}"></script>
+<script src="{{ asset('assets/admin/js/resizer.js') }}"></script>
     <script>
       imageMapResize();
     </script>
 
-    <!-- BEGIN: Vendor JS-->
-    <script src="{{ asset('assets/admin/vendors/js/vendors.min.js') }}"></script>
     <!-- BEGIN Vendor JS-->
 
-    <!-- BEGIN: Page Vendor JS-->
+<script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
 
-    <script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-    <!-- END: Page Vendor JS-->
-
-    <!-- BEGIN: Theme JS-->
-    <script src="{{ asset('assets/admin/js/core/app-menu.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/core/app.js') }}"></script>
-    <!-- END: Theme JS-->
-
-    <script src="{{ asset('assets/admin/js/scripts/pages/ecommerce-cart.js')}}"></script>
-
-
+<script src="{{ asset('assets/admin/js/scripts/pages/ecommerce-cart.js')}}"></script>
 
 @endsection

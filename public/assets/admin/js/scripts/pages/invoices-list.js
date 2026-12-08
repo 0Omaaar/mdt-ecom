@@ -20,6 +20,16 @@ $(document).ready(function() {
         // ],
         // "order": [[ 2, 'desc' ]],
         "displayLength": 10,
+        language: {
+            search: "Rechercher",
+            lengthMenu: "Afficher _MENU_ lignes",
+            info: "_START_–_END_ sur _TOTAL_",
+            infoEmpty: "Aucun résultat",
+            infoFiltered: "(sur _MAX_ au total)",
+            emptyTable: "Aucune donnée disponible",
+            zeroRecords: "Aucun résultat pour cette recherche",
+            paginate: { previous: "Précédent", next: "Suivant", first: "Première", last: "Dernière" }
+        },
         // "drawCallback": function ( settings ) {
         //     var api = this.api();
         //     var rows = api.rows( {page:'current'} ).nodes();

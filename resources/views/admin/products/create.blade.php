@@ -1,34 +1,18 @@
 @extends('admin.base')
+
+@section('title', 'Ajouter un produit')
 @section('head')
-    <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/vendors.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/selects/select2.min.css') }}">
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
-    <!-- END: Vendor CSS-->
 
-    <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/components.css') }}">
-    <!-- END: Theme CSS-->
-
-    <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/css/core/menu/menu-types/vertical-menu-modern.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/invoice.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/animate/animate.css') }}">
-    <!-- END: Page CSS-->
 
-    <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/assets/css/style.css') }}">
-    <!-- END: Custom CSS-->
-
-    {{-- Rich text editor (native file inputs + custom JS preview replace FilePond —
+{{-- Rich text editor (native file inputs + custom JS preview replace FilePond —
          see NOTES-BACKEND.md "Why FilePond was removed" for details) --}}
     <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
 
@@ -37,26 +21,10 @@
 
 @section('content')
     <div class="app-content content">
-        <div class="content-overlay"></div>
         <div class="content-wrapper">
-            <div class="content-header row">
-                <div class="content-header-left col-md-6 col-12 mb-2 breadcrumb-new">
-                    <h3 class="content-header-title mb-0 page-heading">
-                        <span class="icon-wrap"><i class="la la-plus"></i></span> Ajouter Un Produit
-                    </h3>
-                    <div class="row breadcrumbs-top d-inline-block">
-                        <div class="breadcrumb-wrapper col-12">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="{{ route('admin.index') }}">Accueil</a></li>
-                                <li class="breadcrumb-item"><a href="{{ route('admin.products.index') }}">Produits</a></li>
-                                <li class="breadcrumb-item active">Ajouter</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @include('admin.workspace-heading', ['title' => 'Ajouter un produit', 'parents' => ['Produits' => route('admin.products.index')]])
 
-            <div class="content-body">
+<div class="content-body">
                 <section id="row-separator-form-layouts">
                     <div class="row">
                         <div class="col-md-12">
@@ -101,20 +69,12 @@
         });
     </script>
 
-    <!-- BEGIN: Vendor JS-->
-    <script src="{{ asset('assets/admin/vendors/js/vendors.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/forms/select/select2.full.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/tables/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/tables/datatable/dataTables.bootstrap4.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-    <!-- END: Vendor JS-->
 
-    <!-- BEGIN: Theme JS-->
-    <script src="{{ asset('assets/admin/js/core/app-menu.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/core/app.js') }}"></script>
-    <!-- END: Theme JS-->
-
-    <script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
+<script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/forms/select/form-select2.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/modal/components-modal.js') }}"></script>
 @endsection

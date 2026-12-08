@@ -1,9 +1,9 @@
-<div class="modal text-left" style="margin-top: 0%" id="editSubCategory{{ $subCategory->id }}" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal text-left" id="editSubCategory{{ $subCategory->id }}" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="myModalLabel62">Modifier La Sous Categorie</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

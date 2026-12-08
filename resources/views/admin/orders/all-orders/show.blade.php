@@ -1,39 +1,21 @@
 @extends('admin.base')
+
+@section('title', 'Détail de la commande')
 @section('head')
-    <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/vendors.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/selects/select2.min.css') }}">
 
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
-    <!-- END: Vendor CSS-->
 
-    <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/components.css') }}">
-    <!-- END: Theme CSS-->
-
-    <!-- BEGIN: Page CSS-->
-
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/css/core/menu/menu-types/vertical-menu-modern.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/extensions/noui-slider.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-noui.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/ecommerce-shop.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/forms/checkboxes-radios.css') }}">
 
-    <!-- END: Page CSS-->
-
-    <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/assets/css/style.css') }}">
-    <!-- END: Custom CSS-->
-
-    <style>
+<style>
         th,
         td {
             text-align: center;
@@ -45,28 +27,11 @@
     @endphp
 @endsection
 @section('content')
-    <!-- BEGIN: Content-->
 
     <div class="app-content content">
-        <div class="content-overlay"></div>
         <div class="content-wrapper">
-            <div class="content-header row">
-                <div class="content-header-left col-md-6 col-12 mb-2 breadcrumb-new">
-                    <h3 class="content-header-title mb-0 d-inline-block">Commande</h3>
-                    <div class="row breadcrumbs-top d-inline-block">
-                        <div class="breadcrumb-wrapper col-12">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a
-                                        href="{{ route('admin.orders.show', ['id' => $order->id]) }}">Commande</a>
-                                </li>
-                                <li class="breadcrumb-item active">Détails
-                                </li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="content-detached content-right">
+            @include('admin.workspace-heading', ['title' => 'Commande #' . $order->id, 'parents' => ['Commandes' => route('admin.orders.index')]])
+
                 <div class="content-body">
                     <div class="product-shop">
                         <div class="card">
@@ -190,35 +155,22 @@
             </div>
         </div>
     </div>
-    <!-- END: Content-->
 
     <div class="sidenav-overlay"></div>
     <div class="drag-target"></div>
 @endsection
 
 @section('script')
-    <!-- BEGIN: Vendor JS-->
-    <script src="{{ asset('assets/admin/vendors/js/vendors.min.js') }}"></script>
     <!-- BEGIN Vendor JS-->
 
-
-    <!-- BEGIN: Page Vendor JS-->
-
-    <script src="{{ asset('assets/admin/vendors/js/ui/prism.min.js') }}"></script>
+<script src="{{ asset('assets/admin/vendors/js/ui/prism.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/extensions/jquery.raty.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/extensions/jquery.cookie.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/extensions/jquery.treeview.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/extensions/wNumb.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/extensions/nouislider.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-    <!-- END: Page Vendor JS-->
 
-    <!-- BEGIN: Theme JS-->
-    <script src="{{ asset('assets/admin/js/core/app-menu.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/core/app.js') }}"></script>
-    <!-- END: Theme JS-->
-
-
-    <script src="{{ asset('assets/admin/js/scripts/pages/content-panel-sidebar.js') }}"></script>
+<script src="{{ asset('assets/admin/js/scripts/pages/content-panel-sidebar.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/pages/ecommerce-product-shop.js') }}"></script>
 @endsection
