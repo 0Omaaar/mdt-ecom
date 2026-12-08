@@ -156,7 +156,7 @@
                             <td>{{ $loop->index + 1 }}</td>
                             <td>
                                 @if($category->image != null)
-                                    <img src="{{ asset('images/categories/' . $category->image) }}"
+                                    <img src="{{ \App\Support\CatalogImages::library('categories', $category->image) }}"
                                     style="border-radius: 4%"
                                     alt="{{ $category->name }}" width="50" height="50">
                                 @else
@@ -173,20 +173,17 @@
                             </td>
                             <td>
                                 <span class="dropdown">
-                                    <button id="btnSearchDrop2" type="button"
+                                    <button id="category-menu-{{ $category->id }}" type="button" aria-label="Actions" data-boundary="viewport"
                                         data-toggle="dropdown" aria-haspopup="true"
                                         aria-expanded="false"
                                         class="btn-action-ghost dropdown-toggle">
                                         <i class="ft-settings"></i>
                                     </button>
-                                    <span aria-labelledby="btnSearchDrop2"
+                                    <span aria-labelledby="category-menu-{{ $category->id }}"
                                         class="dropdown-menu mt-1 dropdown-menu-right">
                                         <button data-toggle="modal" data-target="#editCategory{{ $category->id }}" class="dropdown-item"><i
                                             class="la la-pencil"></i> Modifier</button>
-                                        <a href="#" class="dropdown-item"><i
-                                                class="la la-eye"></i> Voir Sous Categories</a>
-                                        <a href="#" class="dropdown-item"><i
-                                                    class="la la-eye"></i> Voir Produits</a>
+                                        <a href="{{ route('products', ['category' => $category->id]) }}" class="dropdown-item"><i class="la la-eye" aria-hidden="true"></i> Voir en boutique</a>
                                         <button data-toggle="modal" data-target="#deleteCategory{{ $category->id }}" class="dropdown-item"><i
                                                 class="la la-trash"></i> Supprimer</button>
                                     </span>

@@ -56,7 +56,7 @@
                                                         <td>{{ $loop->index + 1 }}</td>
                                                         <td>
                                                             @if($brand->image != null)
-                                                                <img src="{{ asset('images/brands/' . $brand->image) }}"
+                                                                <img src="{{ \App\Support\CatalogImages::library('brands', $brand->image) }}"
                                                                 style="border-radius: 4%"
                                                                 alt="{{ $brand->name }}" width="50" height="50">
                                                             @else
@@ -69,12 +69,12 @@
                                                         </td>
                                                         <td>
                                                             <span class="dropdown">
-                                                                <button id="btnSearchDrop2" type="button"
+                                                                <button id="brand-menu-{{ $brand->id }}" type="button" aria-label="Actions" data-boundary="viewport"
                                                                     data-toggle="dropdown" aria-haspopup="true"
-                                                                    aria-expanded="true"
+                                                                    aria-expanded="false"
                                                                    class="btn btn-primary dropdown-toggle dropdown-menu-right"><i
                                                                         class="ft-settings"></i></button>
-                                                                <span aria-labelledby="btnSearchDrop2"
+                                                                <span aria-labelledby="brand-menu-{{ $brand->id }}"
                                                                     class="dropdown-menu mt-1 dropdown-menu-right">
                                                                     <button data-toggle="modal" data-target="#editBrand{{ $brand->id }}" class="dropdown-item"><i
                                                                         class="la la-pencil"></i> Modifier</button>

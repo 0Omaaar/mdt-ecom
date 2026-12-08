@@ -154,7 +154,7 @@
                             <td>{{ $loop->index + 1 }}</td>
                             <td>
                                 @if($subCategory->image != null)
-                                    <img src="{{ asset('images/subCategories/' . $subCategory->image) }}"
+                                    <img src="{{ \App\Support\CatalogImages::library('subCategories', $subCategory->image) }}"
                                          style="border-radius: 4%"
                                          alt="{{ $subCategory->name }}" width="50" height="50">
                                 @else
@@ -170,13 +170,13 @@
                             </td> --}}
                             <td>
                                 <span class="dropdown">
-                                <button id="btnSearchDrop2" type="button"
+                                <button id="subcategory-menu-{{ $subCategory->id }}" type="button" aria-label="Actions" data-boundary="viewport"
                                         data-toggle="dropdown" aria-haspopup="true"
                                         aria-expanded="false"
                                         class="btn-action-ghost dropdown-toggle">
                                             <i class="ft-settings"></i>
                                 </button>
-                                    <span aria-labelledby="btnSearchDrop2"
+                                    <span aria-labelledby="subcategory-menu-{{ $subCategory->id }}"
                                           class="dropdown-menu mt-1 dropdown-menu-right">
                                         <button data-toggle="modal" data-target="#editSubCategory{{ $subCategory->id }}" class="dropdown-item"><i
                                             class="la la-pencil"></i> Modifier</button>

@@ -45,7 +45,7 @@
                                                         <td>{{ $loop->index + 1 }}</td>
                                                         <td style="cursor: pointer" onclick="window.location.href='{{ route('admin.products.show', $review->product->id) }}'">
                                                             @if($review->product->image != null)
-                                                            <img src="{{ asset('images/products/' . $review->product->id . '/' . $review->product->image) }}"
+                                                            <img src="{{ \App\Support\CatalogImages::thumbnail($review->product) }}"
                                                             style="border-radius: 4%"
                                                             alt="{{ $review->product->name }}" width="50" height="50">
                                                             @else

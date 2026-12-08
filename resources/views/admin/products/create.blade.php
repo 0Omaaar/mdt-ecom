@@ -1,80 +1,20 @@
 @extends('admin.base')
 
 @section('title', 'Ajouter un produit')
+
 @section('head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/selects/select2.min.css') }}">
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
-
-<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/invoice.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/animate/animate.css') }}">
-
-{{-- Rich text editor (native file inputs + custom JS preview replace FilePond —
-         see NOTES-BACKEND.md "Why FilePond was removed" for details) --}}
-    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
-
     @include('admin.products._styles')
 @endsection
 
 @section('content')
-    <div class="app-content content">
-        <div class="content-wrapper">
-            @include('admin.workspace-heading', ['title' => 'Ajouter un produit', 'parents' => ['Produits' => route('admin.products.index')]])
-
-<div class="content-body">
-                <section id="row-separator-form-layouts">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h4 class="card-title"><i class="la la-product-hunt"></i> Nouveau Produit</h4>
-                                </div>
-                                <div class="card-content collapse show">
-                                    <div class="card-body">
-                                        @include('admin.products._product_form', [
-                                            'mode' => 'create',
-                                            'categories' => $categories,
-                                            'subCategories' => $subCategories,
-                                            'brands' => $brands,
-                                        ])
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </div>
-    </div>
-
-    <div class="sidenav-overlay"></div>
-    <div class="drag-target"></div>
+    @include('admin.workspace-heading', [
+        'title' => 'Ajouter un produit',
+        'parents' => ['Produits' => route('admin.products.index')],
+    ])
+    @include('admin.products._product_form', ['mode' => 'create'])
 @endsection
 
 @section('script')
-    @include('admin.products._scripts_common')
-    @include('admin.products._product_form_scripts')
-
-    <script>
-        // On the full create page (not a modal), a successful save redirects to the list.
-        document.addEventListener('product-form:success', function (e) {
-            if (e.detail.mode === 'create') {
-                setTimeout(function () {
-                    window.location.href = "{{ route('admin.products.index') }}";
-                }, 600);
-            }
-        });
-    </script>
-
-    <script src="{{ asset('assets/admin/vendors/js/forms/select/select2.full.min.js') }}"></script>
-    <script src="{{ asset('assets/admin/vendors/js/tables/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ asset('assets/admin/vendors/js/tables/datatable/dataTables.bootstrap4.min.js') }}"></script>
-    <script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-
-<script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/scripts/forms/select/form-select2.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/scripts/modal/components-modal.js') }}"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+    <script src="{{ asset('assets/admin/js/mdt-product-form.js') }}"></script>
 @endsection

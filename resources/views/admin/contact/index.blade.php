@@ -1,6 +1,6 @@
 @extends('admin.base')
 
-@section('title', 'Messages re?us')
+@section('title', 'Messages reçus')
 @section('head')
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/selects/select2.min.css') }}">
 
@@ -17,7 +17,7 @@
 @section('content')
     <div class="app-content content">
         <div class="content-wrapper">
-            @include('admin.workspace-heading', ['title' => 'Messages re?us'])
+            @include('admin.workspace-heading', ['title' => 'Messages reçus'])
 
             <div class="content-body">
                 <section class="row">

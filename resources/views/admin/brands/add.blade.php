@@ -2,7 +2,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="myModalLabel62">Ajouter Une Marque</h4>
+                <h4 class="modal-title" id="myModalLabel62">Ajouter une marque</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -31,9 +31,9 @@
 
                                     <div class="row">
                                         <div class="form-group col-md-12 mb-2">
-                                            <label for="brand-image">Image</label>
+                                            <label for="brand-image">Logo de la marque</label>
                                             <input type="file" id="brand-image" name="image"
-                                                class="form-control custom-file-input" onchange="previewImageAdd(event)">
+                                                class="form-control custom-file-input" accept="image/*" onchange="previewImageAdd(event)" required>
                                             <label class="custom-file-label" for="brand-image"
                                                 style="width: 94%; margin-left: 3%;">Choisir une image</label>
                                         </div>

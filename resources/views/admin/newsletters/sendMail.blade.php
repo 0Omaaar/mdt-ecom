@@ -22,7 +22,7 @@
                         <label for="product_id">Produit</label>
                         <select name="product_id" class="form-control" id="productSelect" style="width: 50%;">
                             @foreach ($products as $product)
-                                <option value="{{ $product->id }}" data-image="{{ asset('images/products/' . $product->id . '/' . $product->image) }}">
+                                <option value="{{ $product->id }}" data-image="{{ \App\Support\CatalogImages::thumbnail($product) }}">
                                     {{ $product->sku }}
                                 </option>
                             @endforeach

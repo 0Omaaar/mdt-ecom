@@ -59,15 +59,6 @@
                                                 @foreach ($products as $product)
                                                     <tr>
                                                         <td>{{ $loop->index + 1 }}</td>
-                                                        {{-- <td>
-                                                            @if ($product->image != null)
-                                                                <img src="{{ asset('images/products/' . $product->id . '/' . $product->image) }}"
-                                                                    style="border-radius: 4%" alt="{{ $product->name }}"
-                                                                    width="50" height="50">
-                                                            @else
-                                                                <span style="color: rgb(234, 109, 109)">Aucune image</span>
-                                                            @endif
-                                                        </td> --}}
                                                         <td>{{ Str::limit($product['array_options']['options_web_name'] ?? $product['label'], 15, '...') }}
                                                         </td>
 

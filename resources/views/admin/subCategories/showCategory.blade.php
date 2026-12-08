@@ -64,7 +64,7 @@
 
                                     <div class="row" style="width: 70%; margin-left: 13%; margin-top: 4%">
                                         <div class="form-group col-md-12" style="border: 1px solid rgb(35, 168, 240); width: 65%">
-                                            <img src="{{ asset('images/categories/' . $subCategory->category->image) }}"
+                                            <img src="{{ \App\Support\CatalogImages::library('categories', $subCategory->category->image) }}"
                                              alt="Aperçu de l'image"
                                                 style="max-width: 60%; height: auto; margin-left: 20%; padding: 10%" />
                                         </div>
