@@ -1,4 +1,8 @@
 
+html:has(> body.mdt-admin) {
+    font-size: clamp(.875rem, .75rem + .2vw, 1rem);
+}
+
 .mdt-admin {
     --admin-ink: var(--mdt-ink);
     --admin-nav: var(--mdt-navy);
@@ -9,7 +13,7 @@
     --admin-line: var(--mdt-line);
     --admin-fill: var(--mdt-blue-tint);
     --admin-top: 61px;
-    --admin-rail: 218px;
+    --admin-rail: clamp(210px, 15vw, 252px);
     --admin-gutter: clamp(15px, 3vw, 36px);
     --p-primary: var(--mdt-blue);
     --p-primary-dark: var(--mdt-blue-hover);
@@ -22,7 +26,7 @@
     min-height: 100vh;
     background: var(--admin-paper);
     color: var(--admin-ink);
-    font: 15px/1.5 var(--mdt-font);
+    font: 1.07rem/1.5 var(--mdt-font);
 }
 .mdt-admin :focus-visible { outline: 2px solid var(--mdt-blue); outline-offset: 3px; }
 .mdt-admin h1, .mdt-admin h2, .mdt-admin h3, .mdt-admin h4, .mdt-admin h5, .mdt-admin h6 { color: inherit; font-family: inherit; }
@@ -426,6 +430,7 @@
     .mdt-table-heading .mdt-selection { margin-left: 0; }
 }
 @media (max-width: 430px) {
+    .admin-wordmark .mdt-brand-logo { width: clamp(112px, 33vw, 146px); }
     .mdt-product-table tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 26px; grid-template-areas: "identity identity check" "price stock stock" "context context context" "actions actions actions"; }
     .mdt-taxonomy-table tr { grid-template-columns: minmax(0, 1fr) minmax(0, .65fr) 26px; grid-template-areas: "identity identity check" "context count count" "actions actions actions"; }
     .mdt-record-panel .mdt-table-heading { align-items: start; }
