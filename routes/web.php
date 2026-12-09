@@ -265,4 +265,7 @@ Route::get('/dolibarr/products/{id}',[DolibarrController::class, 'getProductDeta
 // Analytics Dashboard
 Route::get('/admin/analytics', [\App\Http\Controllers\DashboardController::class, 'analytics'])->middleware('auth', 'isAdmin')->name('admin.analytics');
 Route::get('/admin/analytics/export', [\App\Http\Controllers\DashboardController::class, 'exportCsv'])->middleware('auth', 'isAdmin')->name('admin.analytics.export');
+Route::get('/admin/analytics/year', [\App\Http\Controllers\DashboardController::class, 'analyticsYear'])->middleware('auth', 'isAdmin')->name('admin.analytics.year');
+Route::get('/admin/analytics/rows/{feed}', [\App\Http\Controllers\DashboardController::class, 'analyticsRows'])
+    ->whereIn('feed', ['top_pages', 'visitors'])->middleware('auth', 'isAdmin')->name('admin.analytics.rows');
 

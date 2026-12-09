@@ -4,6 +4,7 @@
 
 @section('head')
     <link rel="stylesheet" href="{{ asset('assets/admin/vendors/css/charts/chartist.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/admin/css/mdt-analytics.css') }}">
 @endsection
 
 @section('content')
@@ -16,7 +17,9 @@
         ],
     ])
 
-    <form action="{{ route('admin.analytics') }}" method="GET" class="card card-body admin-filter-form mb-2" aria-label="Période des statistiques">
+    <form action="{{ route('admin.analytics') }}" method="GET" class="card card-body admin-filter-form mb-2" aria-label="Période des statistiques de détail">
+        <input type="hidden" name="year" value="{{ $monthly['year'] }}" data-current-year>
+        <input type="hidden" name="metric" value="{{ $monthly['metric'] }}" data-current-metric>
         <label>Début de période<input type="date" name="start_date" class="form-control" value="{{ $startDate }}"></label>
         <label>Fin de période<input type="date" name="end_date" class="form-control" value="{{ $endDate }}"></label>
         <button type="submit" class="btn btn-primary"><i class="ft-filter" aria-hidden="true"></i> Appliquer</button>
@@ -28,6 +31,36 @@
         ['Pages consultées', $totalPageViews, 'ft-file-text'],
         ['Demandes de contact', $totalSubmissions, 'ft-mail'],
     ]])
+
+
+    <section class="card mb-2" aria-labelledby="analytics-year-title" data-year-panel>
+        <div class="card-header admin-year-header">
+            <h2 class="card-title" id="analytics-year-title">Fréquentation par mois</h2>
+            <form method="GET" action="{{ route('admin.analytics') }}" data-year-form data-endpoint="{{ route('admin.analytics.year') }}">
+                <input type="hidden" name="start_date" value="{{ $startDate }}">
+                <input type="hidden" name="end_date" value="{{ $endDate }}">
+                <label for="analytics-year">Année
+                    <select id="analytics-year" name="year" class="form-control">
+                        @foreach ($years as $year)
+                            <option value="{{ $year }}" @selected($year === $monthly['year'])>{{ $year }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label for="analytics-metric">Indicateur
+                    <select id="analytics-metric" name="metric" class="form-control">
+                        @foreach ($metrics as $metric => $label)
+                            <option value="{{ $metric }}" @selected($metric === $monthly['metric'])>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <button type="submit" class="btn btn-outline-primary">Afficher</button>
+            </form>
+        </div>
+        <div class="card-body">
+            <p class="admin-field-error" data-year-status role="status" hidden></p>
+            <div data-year-chart>@include('admin.analytics.months')</div>
+        </div>
+    </section>
 
     <div class="admin-dashboard-grid mb-2">
         <section class="card" aria-labelledby="admin-traffic-title">
@@ -74,55 +107,14 @@
         ['Visites ce mois-ci', $thisMonthVisits, 'ft-bar-chart-2'],
     ]])
 
-    <div class="admin-dashboard-grid">
-        <section class="card" aria-labelledby="admin-pages-title">
-            <div class="card-header"><h2 class="card-title" id="admin-pages-title">Pages les plus visitées</h2></div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th scope="col">Page</th><th scope="col">Vues</th></tr></thead>
-                    <tbody>
-                        @forelse ($topPages as $page)
-                            <tr>
-                                <th scope="row" class="admin-url"><a href="{{ $page->url }}" target="_blank" rel="noopener">{{ $page->page_title ?: $page->url }}</a><small>{{ $page->url }}</small></th>
-                                <td>{{ $page->views }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="2" class="text-center">Aucune page pour la période sélectionnée.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @if ($topPages->hasPages())
-                <div class="card-body">{{ $topPages->links('pagination::bootstrap-4') }}</div>
-            @endif
-        </section>
-        <section class="card" aria-labelledby="admin-recent-traffic-title">
-            <div class="card-header"><h2 class="card-title" id="admin-recent-traffic-title">Visiteurs récents</h2></div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th scope="col">Pays / Ville</th><th scope="col">Adresse IP</th><th scope="col">Date</th><th scope="col">Pages</th></tr></thead>
-                    <tbody>
-                        @forelse ($recentVisitors as $visitor)
-                            <tr>
-                                <th scope="row">{{ $visitor->country ?: '—' }} @if($visitor->city && $visitor->city !== 'Unknown')<small class="d-block">{{ $visitor->city }}</small>@endif</th>
-                                <td><code>{{ $visitor->ip_address }}</code></td>
-                                <td>{{ $visitor->created_at->diffForHumans() }}</td>
-                                <td>{{ $visitor->page_views_count }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="4" class="text-center">Aucun visiteur enregistré.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @if ($recentVisitors->hasPages())
-                <div class="card-body">{{ $recentVisitors->links('pagination::bootstrap-4') }}</div>
-            @endif
-        </section>
+    <div class="admin-dashboard-grid admin-analytics-feeds">
+        @include('admin.analytics.feed', ['feed' => 'top_pages', 'rows' => $topPages])
+        @include('admin.analytics.feed', ['feed' => 'visitors', 'rows' => $recentVisitors])
     </div>
 @endsection
 
 @section('script')
+    <script src="{{ asset('assets/admin/js/mdt-analytics.js') }}" defer></script>
     @if (!empty($chartVisits))
         <script src="{{ asset('assets/admin/vendors/js/charts/chartist.min.js') }}"></script>
         <script>
