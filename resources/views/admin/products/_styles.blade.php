@@ -71,23 +71,10 @@
     .admin-product-text { overflow: auto; overflow-wrap: anywhere; }
     .admin-product-text img { max-width: 100%; height: auto; }
     .admin-visibility { display: flex; flex-wrap: wrap; gap: 6px; }
-    .admin-product-table { min-width: 660px; }
-    .admin-product-record, .admin-delete-product { display: flex; align-items: center; gap: 9px; }
-    .admin-product-record { min-width: 172px; }
-    .admin-product-record span { min-width: 0; overflow-wrap: anywhere; }
-    .admin-product-record small, .admin-delete-product small { display: block; color: var(--admin-muted); font-weight: 500; }
-    .admin-product-record img, .admin-delete-product img { flex: none; width: 52px; height: 48px; object-fit: contain; border: 1px solid var(--admin-line); border-radius: 5px; background: var(--mdt-surface); }
-    .admin-product-actions, .admin-product-selection { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .admin-product-selection[hidden] { display: none; }
-    .mdt-admin .admin-product-more { border: 1px solid var(--admin-line); color: var(--mdt-blue); background: #fff; }
-    .mdt-admin .admin-product-more:hover { background: var(--mdt-blue-tint); }
-    .admin-product-table input[type="checkbox"] { width: 16px; height: 16px; }
-    .admin-product-table .dropdown-item:focus { background: var(--mdt-blue-tint); color: var(--mdt-ink); }
     @media (max-width: 880px) {
         .admin-form-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
     }
     @media (max-width: 450px) {
         .admin-image-fields { grid-template-columns: minmax(0, 1fr); }
-        .admin-product-selection { flex-wrap: wrap; white-space: normal; }
     }
 </style>

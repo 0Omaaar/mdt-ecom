@@ -14,6 +14,12 @@
         @method('PUT')
     @endif
 
+    <nav class="mdt-form-nav" aria-label="Sections de la fiche produit">
+        <a href="#product-identity"><i class="ft-file-text" aria-hidden="true"></i> Informations</a>
+        <a href="#product-media"><i class="ft-image" aria-hidden="true"></i> Photos</a>
+        <a href="#product-stock"><i class="ft-tag" aria-hidden="true"></i> Prix et stock</a>
+        <a href="#product-classification"><i class="ft-layers" aria-hidden="true"></i> Classement</a>
+    </nav>
     <div class="admin-form-layout">
         <div class="admin-form-column">
             <section class="card" aria-labelledby="product-identity">
@@ -163,3 +169,25 @@
         <button class="btn btn-primary js-submit-btn" type="submit"><i class="ft-check" aria-hidden="true"></i> {{ $isEdit ? 'Enregistrer les modifications' : 'Ajouter le produit' }}</button>
     </div>
 </form>
+
+@if ($isEdit && $images->isNotEmpty())
+    <div class="modal fade mdt-entity-modal" id="gallery-photo-delete" tabindex="-1" role="dialog" aria-labelledby="gallery-photo-delete-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2 id="gallery-photo-delete-title" class="modal-title">Retirer cette photo ?</h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                </header>
+                <div class="modal-body">
+                    <div class="mdt-confirm-record"><span class="mdt-record-image"><img alt="" data-photo-to-delete></span><strong>Photo de la galerie</strong></div>
+                    <p class="mdt-confirm-note">La photo sera retirée au moment de la confirmation.</p>
+                    <p class="admin-field-error mt-1 mb-0" data-photo-delete-error hidden role="alert"></p>
+                </div>
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" data-confirm-photo-delete>Retirer la photo</button>
+                </footer>
+            </div>
+        </div>
+    </div>
+@endif

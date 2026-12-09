@@ -1,149 +1,131 @@
 @extends('admin.base')
 
 @section('title', 'Commandes')
+
 @section('head')
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/selects/select2.min.css') }}">
-
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/icheck.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/vendors/css/forms/icheck/custom.css') }}">
-
-<link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/core/colors/palette-gradient.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/pages/invoice.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/admin/css/plugins/animate/animate.css') }}">
-
-<style>
-        th, td{
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('assets/admin/vendors/css/tables/datatable/dataTables.bootstrap4.min.css') }}">
 @endsection
+
 @section('content')
-    <div class="app-content content">
-        <div class="content-wrapper">
-            @include('admin.workspace-heading', ['title' => 'Commandes'])
+    @php
+        $orders->loadCount('items');
+    @endphp
+    @include('admin.workspace-heading', ['title' => 'Commandes', 'description' => 'Suivez les paiements, la livraison et le traitement des commandes.'])
 
-            <div class="content-body">
-                <section class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-content">
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table id="invoices-list"
-                                            class="table table-white-space table-bordered row-grouping display no-wrap icheck table-middle">
-                                            <thead>
-                                                <tr>
-                                                    <th>N</th>
-                                                    <th>IDC</th>
-                                                    <th>Statut</th>
-                                                    <th>Payment</th>
-                                                    <th>Client</th>
-                                                    <th>Type Liv</th>
-                                                    <th>Nombre Prod</th>
-                                                    <th>Date Commande</th>
-                                                    <th>Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach ($orders as $order)
-                                                    <tr>
-                                                        <td>{{ $loop->index + 1 }}</td>
-                                                        <td>{{ $order->id }}</td>
-                                                        <td style="text-transform: uppercase; font-weight: bolder;"
-                                                            class="badge badge-{{ $order->status == 'validée' ? 'success' : ($order->status == 'en attente' ? '' : 'danger') }} mt-1"
-                                                            >{{ $order->status }}</td>
-                                                        <td style="text-transform: uppercase; font-weight: bolder;
-                                                            color: {{ $order->payment_status == 'payé' ? '#28a745' :
-                                                                    ($order->payment_status == 'non payé' ? '#dc3545' :
-                                                                    ($order->payment_status == 'en attente' ? '#ffc107' : '#6c757d')) }}">
-                                                            {{ $order->payment_status }}
-                                                        </td>
-                                                        <td>{{ $order->nom }}</td>
-                                                        <td style="text-transform: uppercase;">{{ $order->shipping_method }}</td>
-                                                        <td>{{ $order->items()->count() }}</td>
-                                                        <td>{{ $order->created_at->diffForHumans() }}</td>
-                                                         <td>
-                                                            <span class="dropdown">
-                                                                <button id="btnSearchDrop2" type="button"
-                                                                    data-toggle="dropdown" aria-haspopup="true"
-                                                                    aria-expanded="true"
-                                                                         class="btn btn-primary dropdown-toggle dropdown-menu-right"><i
-                                                                        class="ft-settings"></i></button>
-                                                                <span aria-labelledby="btnSearchDrop2" class="dropdown-menu mt-1 dropdown-menu-right">
-                                                                    @if ($order->status != 'validée')
-                                                                        <a class="dropdown-item" href="{{ route('admin.orders.validate', $order->id) }}">
-                                                                            <i class="la la-check-circle text-success"></i> Valider La Commande
-                                                                        </a>
-                                                                    @endif
-                                                                    @if ($order->status != 'annulée')
-                                                                        <a href="{{ route('admin.orders.cancel', $order->id) }}" class="dropdown-item">
-                                                                            <i class="la la-times-circle text-danger"></i> Annuler La Commande
-                                                                        </a>
-                                                                    @endif
-                                                                    @if ($order->payment_status != 'payé')
-                                                                        <a href="{{ route('admin.payments.validate', $order->id) }}" class="dropdown-item">
-                                                                            <i class="la la-money text-success"></i> Valider Payment
-                                                                        </a>
-                                                                    @endif
-                                                                    @if ($order->payment_status != 'non payé')
-                                                                        <a href="{{ route('admin.payments.cancel', $order->id) }}" class="dropdown-item">
-                                                                            <i class="la la-ban text-warning"></i> Annuler Payment
-                                                                        </a>
-                                                                    @endif
-                                                                    @if ($order->payment_status != 'remboursé')
-                                                                        <a href="{{ route('admin.payments.rembourser', $order->id) }}" class="dropdown-item">
-                                                                            <i class="la la-undo text-info"></i> Rembourser Payment
-                                                                        </a>
-                                                                    @endif
-                                                                    <a href="{{ route('admin.orders.show', ['id' => $order->id]) }}" class="dropdown-item">
-                                                                        <i class="la la-eye text-primary"></i> Voir la Commande
-                                                                    </a>
-                                                                    <button data-toggle="modal" data-target="#delete{{ $order->id }}" class="dropdown-item">
-                                                                        <i class="la la-trash text-danger"></i> Supprimer
-                                                                    </button>
-                                                                </span>
-
-                                                            </span>
-                                                        </td>
-
-                                                    </tr>
-                                                @endforeach
-
-                                            </tbody>
-
-                                        </table>
+    <section class="card mdt-record-panel" aria-labelledby="orders-list-title">
+        <header class="card-header mdt-table-heading">
+            <h2 class="card-title" id="orders-list-title">Suivi des commandes <span class="mdt-list-count">{{ $orders->count() }}</span></h2>
+        </header>
+        <div class="card-body">
+            <table id="invoices-list" class="table row-grouping mdt-record-table mdt-orders-table"
+                data-search-placeholder="Nº de commande, client ou statut…" data-table-order="source"
+                @if(request()->query('status') === 'en attente') data-table-search="en attente" @endif>
+                <thead>
+                    <tr>
+                        <th scope="col">Commande / client</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Paiement</th>
+                        <th scope="col">Livraison</th>
+                        <th scope="col">Total</th>
+                        <th scope="col" data-orderable="false">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($orders as $order)
+                        @php
+                            $name = trim($order->prenom . ' ' . $order->nom) ?: 'Client invité';
+                            $state = match ($order->status) {
+                                'validée' => 'positive',
+                                'annulée' => 'critical',
+                                default => 'pending',
+                            };
+                            $actions = [
+                                [$order->status !== 'validée', 'Valider la commande', 'ft-check-circle', 'admin.orders.validate', 'Les quantités commandées seront déduites du stock.'],
+                                [$order->status !== 'annulée', 'Annuler la commande', 'ft-x-circle', 'admin.orders.cancel', 'Les quantités commandées seront réintégrées au stock.'],
+                                [$order->payment_status !== 'payé', 'Valider le paiement', 'ft-credit-card', 'admin.payments.validate', 'Le paiement sera marqué comme reçu.'],
+                                [$order->payment_status !== 'non payé', 'Annuler le paiement', 'ft-slash', 'admin.payments.cancel', 'Le paiement sera marqué comme non payé.'],
+                                [$order->payment_status !== 'remboursé', 'Marquer comme remboursé', 'ft-corner-up-left', 'admin.payments.rembourser', 'Le statut du paiement passera à « remboursé ».'],
+                            ];
+                        @endphp
+                        <tr>
+                            <th scope="row" class="mdt-record-identity" data-order="{{ $order->id }}">
+                                <a class="mdt-entity-record" href="{{ route('admin.orders.show', $order->id) }}">
+                                    <span class="mdt-record-image"><i class="ft-shopping-bag" aria-hidden="true"></i></span>
+                                    <span><strong>#{{ $order->id }} · {{ $name }}</strong><small class="admin-table-meta">{{ $order->created_at?->format('d/m/Y H:i') }}</small></span>
+                                </a>
+                            </th>
+                            <td class="mdt-record-stock" data-mobile-label="Statut"><span class="admin-status admin-status-{{ $state }}">{{ $order->status }}</span></td>
+                            <td class="mdt-order-payment" data-mobile-label="Paiement">{{ $order->payment_status ?? '—' }}</td>
+                            <td class="mdt-record-context" data-mobile-label="Livraison">{{ match ($order->shipping_method) {'local' => 'Retrait', 'transport' => 'Livraison', 'gratuite' => 'Livraison gratuite', default => $order->shipping_method ?? '—'} }}</td>
+                            <td class="mdt-record-price" data-mobile-label="Total" data-order="{{ $order->total_price }}">
+                                <strong>{{ number_format($order->total_price, 2, ',', ' ') }} <small>DH</small></strong>
+                                <small class="admin-table-meta">{{ $order->items_count }} ligne(s)</small>
+                            </td>
+                            <td class="mdt-record-actions">
+                                <div class="mdt-row-actions">
+                                    <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.orders.show', $order->id) }}">Détails</a>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm mdt-more-button" type="button" id="order-menu-{{ $order->id }}" data-toggle="dropdown" data-boundary="viewport"
+                                            aria-expanded="false" aria-label="Actions pour la commande {{ $order->id }}"><i class="ft-more-horizontal" aria-hidden="true"></i></button>
+                                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="order-menu-{{ $order->id }}">
+                                            @foreach ($actions as [$available, $label, $icon, $action, $detail])
+                                                @if ($available)
+                                                    <button class="dropdown-item" type="button" data-toggle="modal" data-target="#order-action"
+                                                        data-order="{{ $order->id }}" data-label="{{ $label }}" data-detail="{{ $detail }}" data-url="{{ route($action, $order->id) }}">
+                                                        <i class="{{ $icon }}" aria-hidden="true"></i> {{ $label }}
+                                                    </button>
+                                                @endif
+                                            @endforeach
+                                            @if ($order->status !== 'validée')
+                                                <div class="dropdown-divider"></div>
+                                                <button class="dropdown-item text-danger" type="button" data-toggle="modal" data-target="#delete{{ $order->id }}"><i class="ft-trash-2" aria-hidden="true"></i> Supprimer</button>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @foreach ($orders as $order)
+        @if ($order->status !== 'validée')
+            @include('admin.orders.all-orders.delete')
+        @endif
+    @endforeach
+
+    <div class="modal fade mdt-entity-modal" id="order-action" tabindex="-1" role="dialog" aria-labelledby="order-action-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2 class="modal-title" id="order-action-title">Mettre à jour la commande</h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                </header>
+                <div class="modal-body"><strong data-order-reference></strong><p class="mt-1 mb-0" data-order-detail></p></div>
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-dismiss="modal">Annuler</button>
+                    <a class="btn btn-primary" data-order-confirm>Confirmer</a>
+                </footer>
             </div>
         </div>
     </div>
-
-    <div class="sidenav-overlay"></div>
-    <div class="drag-target"></div>
-
-    @foreach ($orders as $order)
-        @include('admin.orders.all-orders.delete')
-    @endforeach
 @endsection
 
 @section('script')
-    <!-- BEGIN Vendor JS-->
-
-    <script src="{{ asset('assets/admin/vendors/js/forms/select/select2.full.min.js') }}"></script>
-
     <script src="{{ asset('assets/admin/vendors/js/tables/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/tables/datatable/dataTables.bootstrap4.min.js') }}"></script>
-    <script src="{{ asset('assets/admin/vendors/js/forms/icheck/icheck.min.js') }}"></script>
-
-<script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
-
-    <script src="{{ asset('assets/admin/js/scripts/forms/select/form-select2.js') }}"></script>
-    <script src="{{ asset('assets/admin/js/scripts/modal/components-modal.js') }}"></script>
-
+    <script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
+    <script>
+        $('#order-action').on('show.bs.modal', function (event) {
+            if (!event.relatedTarget) return;
+            const action = event.relatedTarget.dataset;
+            this.querySelector('.modal-title').textContent = action.label;
+            this.querySelector('[data-order-reference]').textContent = 'Commande #' + action.order;
+            this.querySelector('[data-order-detail]').textContent = action.detail;
+            this.querySelector('[data-order-confirm]').href = action.url;
+        });
+    </script>
 @endsection

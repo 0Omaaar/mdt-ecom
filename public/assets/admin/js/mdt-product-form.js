@@ -10,7 +10,9 @@ const descriptionEditor = new Map();
 if (window.ClassicEditor) {
     productForm.querySelectorAll('.js-editor-brief, .js-editor-full').forEach(field => {
         ClassicEditor.create(field).then(editor => {
-            descriptionEditor.set(field, editor);
+            const state = { editor, dirty: false };
+            editor.model.document.on('change:data', () => { state.dirty = true; });
+            descriptionEditor.set(field, state);
             field.required = false;
         }).catch(() => {
             field.hidden = false;
@@ -52,11 +54,34 @@ productForm.querySelectorAll('input[type="file"][data-preview-target]').forEach(
     });
 });
 
-productForm.querySelectorAll('[data-delete-url]').forEach(button => {
-    button.addEventListener('click', async () => {
-        if (!window.confirm('Supprimer cette photo de la galerie ?')) return;
-        button.disabled = true;
-        errorMessage.hidden = true;
+const photoDialog = document.getElementById('gallery-photo-delete');
+if (photoDialog) {
+    const modal = $(photoDialog);
+    const confirm = photoDialog.querySelector('[data-confirm-photo-delete]');
+    const error = photoDialog.querySelector('[data-photo-delete-error]');
+    let pendingPhoto;
+
+    productForm.addEventListener('click', event => {
+        const button = event.target.closest('[data-delete-url]');
+        if (!button) return;
+        pendingPhoto = button;
+        error.hidden = true;
+        photoDialog.querySelector('[data-photo-to-delete]').src = button.closest('li').querySelector('img').src;
+        modal.modal('show', button);
+    });
+
+    modal.on('show.bs.modal', () => { confirm.disabled = true; })
+        .on('shown.bs.modal', () => { confirm.disabled = false; })
+        .on('hidden.bs.modal', () => {
+            if (pendingPhoto?.isConnected) pendingPhoto.focus();
+            pendingPhoto = null;
+        });
+
+    confirm.addEventListener('click', async () => {
+        if (!pendingPhoto || confirm.disabled) return;
+        const button = pendingPhoto;
+        confirm.disabled = true;
+        error.hidden = true;
 
         try {
             const response = await fetch(button.dataset.deleteUrl, {
@@ -68,15 +93,18 @@ productForm.querySelectorAll('[data-delete-url]').forEach(button => {
             button.closest('li').remove();
             const gallery = productForm.querySelector('[data-gallery-items]');
             if (gallery.childElementCount === 0) gallery.remove();
-            productForm.elements['images[]'].focus();
-            statusMessage.textContent = 'Photo supprimée.';
+            modal.one('hidden.bs.modal', () => {
+                productForm.elements['images[]'].focus();
+                statusMessage.textContent = 'Photo supprimée.';
+            }).modal('hide');
         } catch {
-            button.disabled = false;
-            reportProductError('La photo n’a pas pu être supprimée. Réessayez.');
+            error.textContent = 'La photo n’a pas pu être supprimée. Réessayez.';
+            error.hidden = false;
+        } finally {
+            confirm.disabled = false;
         }
     });
-});
-
+}
 function reportProductError(message) {
     errorMessage.textContent = message;
     errorMessage.hidden = false;
@@ -117,12 +145,14 @@ async function prepareProductPhotos() {
 
 productForm.addEventListener('submit', async event => {
     errorMessage.hidden = true;
-    for (const [field, editor] of descriptionEditor) field.value = editor.getData();
+    for (const [field, state] of descriptionEditor) {
+        if (state.dirty) field.value = state.editor.getData();
+    }
 
     descriptionError.hidden = description.value.trim() !== '';
     if (!descriptionError.hidden) {
         event.preventDefault();
-        const editor = descriptionEditor.get(description);
+        const editor = descriptionEditor.get(description)?.editor;
         if (editor) editor.editing.view.focus();
         else description.focus();
         return;

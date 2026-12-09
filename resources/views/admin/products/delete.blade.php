@@ -1,4 +1,4 @@
-<div class="modal fade" id="deleteProduct{{ $product->id }}" tabindex="-1" role="dialog"
+<div class="modal fade mdt-entity-modal" id="deleteProduct{{ $product->id }}" tabindex="-1" role="dialog"
     aria-labelledby="delete-product-title-{{ $product->id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" method="POST" action="{{ route('admin.products.destroy', $product->id) }}">
@@ -9,11 +9,11 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
-                <div class="admin-delete-product">
-                    @include('user.layouts.product-image', ['itemProduct' => $product])
-                    <div><strong>{{ $product->name }}</strong><small>{{ $product->sku }}</small></div>
+                <div class="mdt-confirm-record">
+                    <span class="mdt-record-image">@include('user.layouts.product-image', ['itemProduct' => $product])</span>
+                    <div><strong>{{ $product->name }}</strong><small class="admin-table-meta">{{ $product->sku }}</small></div>
                 </div>
-                <p class="mt-2 mb-0">Le produit sera retiré du catalogue. Cette action est irréversible.</p>
+                <p class="mdt-confirm-note">Le produit sera retiré du catalogue. Cette action est irréversible.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-primary" data-dismiss="modal">Annuler</button>
