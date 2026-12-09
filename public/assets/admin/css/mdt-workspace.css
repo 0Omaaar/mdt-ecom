@@ -113,7 +113,9 @@
 .mdt-admin :is(.btn-outline-primary, .btn-secondary, .btn-outline-info, .btn-light, .btn-warning):hover { color: var(--admin-ink); background: var(--admin-fill); }
 .mdt-admin .btn-icon { display: inline-grid; place-items: center; min-width: 34px; min-height: 34px; }
 .mdt-admin .badge { font-weight: 650; }
-.mdt-admin .badge-soft-primary { background: #e6efdf; color: #2b4b2e; }
+.mdt-admin .badge-soft-primary, .mdt-admin .badge-soft-success { background: #e6efdf; color: #2b4b2e; }
+.mdt-admin .badge-soft-warning { background: #f5edcf; color: #654e17; }
+.mdt-admin .badge-soft-danger { background: #f6e6df; color: #842c24; }
 .mdt-admin .form-control, .mdt-admin .custom-select, .mdt-admin .select2-container--default .select2-selection--single { border-color: #c7d0c3; border-radius: 6px; background-color: #fdfefc; color: var(--admin-ink); }
 .mdt-admin .form-control:focus, .mdt-admin .custom-select:focus { border-color: #70916a; box-shadow: 0 0 0 2px #7192652c; }
 .mdt-admin input[type="checkbox"], .mdt-admin input[type="radio"] { accent-color: #37533a; }

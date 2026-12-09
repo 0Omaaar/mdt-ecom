@@ -1,14 +1,12 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Nouvelle Notification</title>
-</head>
-<body>
-    <h1>Bonjour ADMIN MDT,</h1>
+@extends('emails.layout')
 
-    <p>Une nouvelle notification de type <b>{{ $content }}</b> vous attend.</p>
-    <p>Pour plus de détails, veuillez vous rendre sur votre page d'administration.</p>
-    <a href="https://mobidigitech.ma/public/admin/index">Cliquez ici pour accéder à votre page administrateur</a>
-    <p>Bien cordialement,<br>L'équipe <b>MOBIDIGITECH</b></p>
-</body>
-</html>
+@section('title', 'Nouvelle notification')
+
+@section('content')
+    <h1 style="font-size:24px;line-height:1.2;margin:0 0 14px;">Nouvelle notification</h1>
+    <p>Bonjour ADMIN MDT,</p>
+    <p>Une nouvelle notification de type <strong>{{ $content }}</strong> vous attend.</p>
+    <p>Pour plus de détails, rendez-vous sur votre page d’administration.</p>
+    <p style="margin:18px 0;"><a href="{{ route('admin.index') }}" style="display:inline-block;padding:10px 15px;background:#d9f24b;color:#181b16;text-decoration:none;font-weight:bold;">Ouvrir l’administration</a></p>
+    <p style="margin-bottom:0;">Bien cordialement,<br>L’équipe <strong>MOBIDIGITECH</strong></p>
+@endsection

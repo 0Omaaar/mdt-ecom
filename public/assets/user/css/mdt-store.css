@@ -148,8 +148,8 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 .store-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .store-product { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--store-line); border-radius: var(--store-radius); overflow: hidden; background: var(--store-white); transition: border-color .18s ease; }
 .store-product:hover { border-color: #91a18a; }
-.store-product-media { display: grid; position: relative; place-items: center; aspect-ratio: 1.22; background: #f2f3ed; padding: 24px 13px 13px; }
-.store-product-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; mix-blend-mode: multiply; }
+.store-product-media { --store-media-padding: 13px; display: block; position: relative; aspect-ratio: 1.22; background: #f2f3ed; }
+.store-product-media img { position: absolute; top: 25px; left: var(--store-media-padding); width: calc(100% - 2 * var(--store-media-padding)); height: calc(100% - 37px); object-fit: contain; mix-blend-mode: multiply; }
 .store-stock { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 7px; border-radius: 4px; background: #e6f0de; color: #304a2c; font-weight: 700; font-size: .65rem; line-height: 1.3; }
 .store-stock::before { content: ""; width: 5px; height: 5px; flex: none; border-radius: 50%; background: currentColor; }
 .store-stock.is-unavailable { background: #f6e6df; color: #8a3c2e; }
@@ -244,7 +244,7 @@ body:has(.store-drawer[open]) { overflow: hidden; }
     .store-hero-art::before { width: 70%; height: 105%; top: auto; bottom: -45%; }
     .store-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .store-product-info { padding: 9px; }
-    .store-product-media { padding-inline: 8px; }
+    .store-product-media { --store-media-padding: 8px; }
     .store-newsletter, .store-filter-content { grid-template-columns: minmax(0, 1fr); }
     .store-cookie .store-width { align-items: flex-start; flex-direction: column; }
     .store-footer { padding-top: 24px; }

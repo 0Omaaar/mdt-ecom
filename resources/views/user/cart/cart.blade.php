@@ -4,7 +4,9 @@
 
 @section('content')
 <main class="store-width store-page">
-    @php($orderExists = \App\Models\Order::where('session_id', session()->getId())->exists())
+    @php
+        $orderExists = \App\Models\Order::where('session_id', session()->getId())->exists();
+    @endphp
     @include('user.cart.steps')
     <header class="store-page-heading">
         <h1>Votre panier</h1>

@@ -1,230 +1,46 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Nouvelle Commande N° #{{ $order->id }}</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            color: #333333;
-            margin: 0;
-            padding: 20px;
-        }
-        .email-container {
-            max-width: 650px;
-            margin: 0 auto;
-            background: #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-            border: 1px solid #e2e8f0;
-        }
-        .header {
-            background-color: #1a365d;
-            color: #ffffff;
-            padding: 25px;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 600;
-        }
-        .header p {
-            margin: 5px 0 0;
-            font-size: 14px;
-            opacity: 0.9;
-        }
-        .content {
-            padding: 25px;
-        }
-        .section-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #1a365d;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 8px;
-            margin-top: 20px;
-            margin-bottom: 15px;
-        }
-        .info-grid {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }
-        .info-grid td {
-            padding: 6px 0;
-            font-size: 14px;
-        }
-        .info-grid td.label {
-            font-weight: bold;
-            color: #4a5568;
-            width: 35%;
-        }
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-            margin-bottom: 20px;
-        }
-        .items-table th, .items-table td {
-            border: 1px solid #e2e8f0;
-            padding: 10px;
-            text-align: left;
-            font-size: 14px;
-        }
-        .items-table th {
-            background-color: #f7fafc;
-            color: #2d3748;
-            font-weight: bold;
-        }
-        .text-right {
-            text-align: right;
-        }
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-        .badge-particulier {
-            background-color: #ebf8ff;
-            color: #2b6cb0;
-        }
-        .badge-societe {
-            background-color: #fefcbf;
-            color: #744210;
-        }
-        .footer {
-            background-color: #f7fafc;
-            padding: 20px;
-            text-align: center;
-            border-top: 1px solid #e2e8f0;
-            font-size: 13px;
-            color: #718096;
-        }
-        .btn-action {
-            display: inline-block;
-            padding: 12px 24px;
-            background-color: #2b6cb0;
-            color: #ffffff !important;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-            margin-top: 15px;
-        }
-    </style>
-</head>
-<body>
-    <div class="email-container">
-        <div class="header">
-            <h1>Nouvelle Commande Reçue !</h1>
-            <p>Commande N° #{{ $order->id }} &bull; {{ $order->created_at ? $order->created_at->format('d/m/Y H:i') : now()->format('d/m/Y H:i') }}</p>
-        </div>
+@extends('emails.layout')
 
-        <div class="content">
-            <div class="section-title">Informations Client</div>
-            <table class="info-grid">
-                <tr>
-                    <td class="label">Type de Client :</td>
-                    <td>
-                        @if($order->client_type === 'societe')
-                            <span class="badge badge-societe">Société</span>
-                        @else
-                            <span class="badge badge-particulier">Particulier</span>
-                        @endif
-                    </td>
-                </tr>
-                @if($order->client_type === 'societe')
-                <tr>
-                    <td class="label">Raison Sociale :</td>
-                    <td><strong>{{ $order->company_name }}</strong></td>
-                </tr>
-                <tr>
-                    <td class="label">ICE :</td>
-                    <td><strong>{{ $order->ice }}</strong></td>
-                </tr>
-                @endif
-                <tr>
-                    <td class="label">Nom complet :</td>
-                    <td>{{ $order->prenom }} {{ $order->nom }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Téléphone :</td>
-                    <td><a href="tel:{{ $order->phone }}">{{ $order->phone }}</a></td>
-                </tr>
-                <tr>
-                    <td class="label">E-mail :</td>
-                    <td><a href="mailto:{{ $order->email }}">{{ $order->email }}</a></td>
-                </tr>
-                <tr>
-                    <td class="label">Adresse de livraison :</td>
-                    <td>{{ $order->adresse }}, {{ $order->ville }}</td>
-                </tr>
-                @if($order->note)
-                <tr>
-                    <td class="label">Note de commande :</td>
-                    <td><em>{{ $order->note }}</em></td>
-                </tr>
-                @endif
-            </table>
+@section('title', 'Nouvelle commande #' . $order->id)
 
-            <div class="section-title">Détails de la Commande</div>
-            <table class="items-table">
-                <thead>
-                    <tr>
-                        <th>Produit</th>
-                        <th>Prix Unit.</th>
-                        <th>Qté</th>
-                        <th class="text-right">Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($order->items as $item)
-                    <tr>
-                        <td>{{ $item->product ? $item->product->name : 'Produit #'.$item->product_id }}</td>
-                        <td>{{ number_format($item->price, 2) }} DH</td>
-                        <td>{{ $item->quantity }}</td>
-                        <td class="text-right">{{ number_format($item->price * $item->quantity, 2) }} DH</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+@section('content')
+    <h1 style="font-size:24px;line-height:1.2;margin:0 0 6px;">Nouvelle commande #{{ $order->id }}</h1>
+    <p style="margin:0 0 18px;color:#546052;">{{ ($order->created_at ?? now())->format('d/m/Y H:i') }}</p>
 
-            <table class="info-grid">
-                <tr>
-                    <td class="label">Méthode de livraison :</td>
-                    <td>
-                        @if($order->shipping_method == 'transport')
-                            Frais de transport (50 DH)
-                        @elseif($order->shipping_method == 'gratuite')
-                            Livraison Gratuite
-                        @else
-                            Ramassage local
-                        @endif
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label">Méthode de paiement :</td>
-                    <td>{{ strtoupper($order->payment_method ?? 'Paiement à la livraison') }}</td>
-                </tr>
-                <tr>
-                    <td class="label" style="font-size: 16px;">Montant Total :</td>
-                    <td style="font-size: 18px; font-weight: bold; color: #2b6cb0;">{{ number_format($order->total_price, 2) }} DHS</td>
-                </tr>
-            </table>
-
-            <div style="text-align: center; margin-top: 25px;">
-                <a href="{{ url('/admin/orders/' . $order->id) }}" class="btn-action">Voir la commande sur le Dashboard Admin</a>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>Cet email a été envoyé automatiquement par votre système e-commerce MOBIDIGITECH.</p>
-        </div>
+    <h2 style="font-size:17px;margin:16px 0 6px;">Coordonnées du client</h2>
+    <div style="padding:12px 14px;background:#f0f3eb;">
+        <strong>{{ $order->prenom }} {{ $order->nom }}</strong>
+        <div>{{ $order->client_type === 'societe' ? 'Société' : 'Particulier' }}</div>
+        @if ($order->client_type === 'societe')
+            <div>{{ $order->company_name }} · ICE {{ $order->ice }}</div>
+        @endif
+        <div>{{ $order->adresse }}, {{ $order->ville }}</div>
+        <div><a href="tel:{{ $order->phone }}" style="color:#35533c;">{{ $order->phone }}</a> · <a href="mailto:{{ $order->email }}" style="color:#35533c;">{{ $order->email }}</a></div>
+        @if ($order->note)<p style="margin:8px 0 0;white-space:pre-line;">{{ $order->note }}</p>@endif
     </div>
-</body>
-</html>
+
+    <h2 style="font-size:17px;margin:16px 0 6px;">Articles commandés</h2>
+    <table width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:13px;">
+        <thead>
+            <tr style="background:#edf1e6;text-align:left;">
+                <th scope="col">Produit</th><th scope="col">Qté</th><th scope="col">Prix unitaire</th><th scope="col" style="text-align:right;">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($order->items as $item)
+                <tr style="border-bottom:1px solid #dce2d8;">
+                    <td>{{ $item->product?->name ?? 'Produit #' . $item->product_id }}</td>
+                    <td>{{ $item->quantity }}</td>
+                    <td>{{ number_format($item->price, 2) }} DH</td>
+                    <td style="text-align:right;">{{ number_format($item->price * $item->quantity, 2) }} DH</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    <p>
+        <strong>Livraison</strong>
+        {{ match ($order->shipping_method) {'transport' => 'Frais de transport · 50 DH', 'gratuite' => 'Livraison gratuite', default => 'Retrait en boutique'} }}
+        <br><strong>Paiement</strong> {{ $order->payment_method === 'cod' || !$order->payment_method ? 'Paiement à la livraison' : strtoupper($order->payment_method) }}
+    </p>
+    <p style="padding:12px 14px;background:#f0f3eb;"><strong>Total de la commande</strong> {{ number_format($order->total_price, 2) }} DH</p>
+    <p style="margin:18px 0 0;"><a href="{{ route('admin.orders.show', $order->id) }}" style="display:inline-block;padding:10px 15px;background:#d9f24b;color:#181b16;text-decoration:none;font-weight:bold;">Voir la commande</a></p>
+@endsection

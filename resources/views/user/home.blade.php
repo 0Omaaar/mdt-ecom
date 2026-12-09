@@ -61,7 +61,7 @@
                                 <h2>{{ $slide->optional_content_1 ?? $title }}</h2>
                                 <p>{{ $slide->optional_content_2 ?? $description }}</p>
                                 <a class="store-button store-button-accent" href="{{ !empty($slide->content) ? route('product', $slide->content) : route('products') }}">
-                                    {{ $slide->optional_content_3 ?? 'Explorer le catalogue' }} <i class="far fa-arrow-up-right" aria-hidden="true"></i>
+                                    {{ $slide->optional_content_3 ?? 'Explorer le catalogue' }} <i class="far fa-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </div>
                             <div class="store-hero-art">

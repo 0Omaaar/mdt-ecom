@@ -1,132 +1,22 @@
-<!DOCTYPE html>
-<html lang="fr">
+@extends('emails.layout')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouvelle annonce de produit</title>
-    <style>
-        body,
-        table,
-        td,
-        a {
-            margin: 0;
-            padding: 0;
-            text-size-adjust: none;
-            font-family: Arial, sans-serif;
-        }
+@section('title', 'Nouvelle alerte produit')
 
-        table {
-            border-spacing: 0;
-            width: 100%;
-        }
-
-        td {
-            padding: 10px;
-        }
-
-        .email-wrapper {
-            width: 100%;
-            background-color: #f4f4f4;
-        }
-
-        .email-content {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .email-header {
-            background-color: #007bff;
-            color: #ffffff;
-            text-align: center;
-            padding: 20px 0;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .email-footer {
-            text-align: center;
-            padding: 15px;
-            font-size: 12px;
-            color: #888888;
-        }
-
-        .email-footer a {
-            color: #007bff;
-            text-decoration: none;
-        }
-
-        .email-button {
-            background-color: #28a745;
-            color: #ffffff;
-            padding: 12px 20px;
-            text-decoration: none;
-            border-radius: 5px;
-            text-align: center;
-            display: block;
-            width: 80%;
-            margin: 20px 0;
-            margin-left: 10px;
-        }
-
-        .product-info {
-            margin-bottom: 20px;
-        }
-
-        .product-info img {
-            max-width: 100%;
-            height: auto;
-        }
-
-        .product-info .product-name {
-            font-size: 20px;
-            font-weight: bold;
-            color: #333333;
-        }
-
-        .product-info .product-description {
-            font-size: 14px;
-            color: #666666;
-        }
-
-        .product-info .product-price {
-            font-size: 18px;
-            font-weight: bold;
-            color: #28a745;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="email-wrapper">
-        <div class="email-content">
-            <div class="email-header">
-                <h1>Nouvelle alerte produit !</h1>
-                <p>Découvrez notre dernière nouveauté dans la boutique</p>
-            </div>
-
-            <div class="email-body">
-                <div class="product-info">
-                    <img src="{{ $productImage }}" alt="Image du produit">
-                    <p class="product-name">{{ $productName }}</p>
-                    <p class="product-description">{!! html_entity_decode($productDescription) !!}</p>
-                    <p class="product-price">Prix : {{ $productPrice }}</p>
-                </div>
-
-                <p>{{ $messageContent }}</p>
-
-                <a href="{{ $productUrl }}" class="email-button">Acheter maintenant</a>
-            </div>
-
-            <div class="email-footer">
-                <p>Vous recevez cet email car vous êtes abonné à notre newsletter.</p>
-                <p>&copy; {{ date('Y') }} <b>Mobidigitech</b>. Tous droits réservés.</p>
-            </div>
+@section('content')
+    <h1 style="font-size:24px;line-height:1.2;margin:0 0 14px;">Nouvelle alerte produit !</h1>
+    @isset($productName)
+        <div style="padding:14px;background:#f0f3eb;">
+            @if (!empty($productImage))
+                <img src="{{ $productImage }}" alt="{{ $productName }}" width="320" style="display:block;max-width:100%;height:auto;margin:0 auto 12px;">
+            @endif
+            <h2 style="font-size:19px;margin:0 0 8px;">{{ $productName }}</h2>
+            <div>{!! html_entity_decode($productDescription ?? '') !!}</div>
+            <p style="margin-bottom:0;"><strong>Prix</strong> {{ $productPrice }}</p>
         </div>
-    </div>
-</body>
-
-</html>
+    @endisset
+    @isset($messageContent)<p style="white-space:pre-line;">{{ $messageContent }}</p>@endisset
+    @if (!empty($productUrl))
+        <p style="margin:18px 0;"><a href="{{ $productUrl }}" style="display:inline-block;padding:10px 15px;background:#d9f24b;color:#181b16;text-decoration:none;font-weight:bold;">Découvrir le produit</a></p>
+    @endif
+    <p style="margin-bottom:0;">L’équipe <strong>Mobidigitech</strong></p>
+@endsection
