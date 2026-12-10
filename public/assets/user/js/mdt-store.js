@@ -228,32 +228,23 @@ if (homeNav) {
     }
     updateHomeNav();
     window.addEventListener('hashchange', updateHomeNav);
-}
 
-const backToTop = document.querySelector('.store-back-top');
-if (backToTop) {
     const root = document.documentElement;
     const header = document.querySelector('.store-header');
     const utility = document.querySelector('.store-utility');
-    const overlays = [document.getElementById('cookie-consent-banner'), cartFeedback];
 
     function updateHomeScroll() {
         header.classList.toggle('is-stuck', window.scrollY >= utility.offsetHeight);
-        backToTop.hidden = window.scrollY < window.innerHeight * 0.7;
     }
 
     function updateHomeScrollSpacing() {
         root.style.setProperty('--store-header-height', header.offsetHeight + 'px');
-        const overlaySpace = Math.max(0, ...overlays.map(overlay => overlay.offsetHeight
-            ? root.clientHeight - overlay.getBoundingClientRect().top
-            : 0));
-        backToTop.style.setProperty('--store-bottom-overlay', overlaySpace + 'px');
         updateHomeScroll();
     }
 
     updateHomeScrollSpacing();
     const scrollSpacing = new ResizeObserver(updateHomeScrollSpacing);
-    [header, utility, ...overlays].forEach(element => scrollSpacing.observe(element));
+    [header, utility].forEach(element => scrollSpacing.observe(element));
     window.addEventListener('scroll', updateHomeScroll, { passive: true });
     window.addEventListener('resize', updateHomeScrollSpacing);
     window.addEventListener('pageshow', updateHomeScrollSpacing);

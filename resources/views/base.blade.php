@@ -114,12 +114,6 @@
         @yield('content')
     </div>
 
-    @if (request()->routeIs('home'))
-        <a class="store-back-top" href="#store-top" aria-label="Retour en haut de page" title="Retour en haut de page" hidden>
-            <i class="far fa-arrow-up" aria-hidden="true"></i>
-        </a>
-    @endif
-
     @include('user.layouts.footer')
 
     <aside id="cookie-consent-banner" class="store-cookie" aria-label="Préférences de cookies" style="display: none">
