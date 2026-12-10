@@ -56,11 +56,7 @@
                         @foreach ($categories as $category)
                             <article class="store-category">
                                 <a class="store-category-link category-link" data-id="{{ $category->id }}" href="{{ route('products', ['category' => $category->id]) }}">
-                                    @if ($category->image)
-                                        <img src="{{ \App\Support\CatalogImages::library('categories', $category->image) }}" alt="" loading="lazy" data-store-image>
-                                    @else
-                                        <i class="far fa-th-large" aria-hidden="true"></i>
-                                    @endif
+                                    @include('user.layouts.category-image')
                                     <span>{{ $category->name }}</span>
                                     @if ($category->subCategories->isEmpty())
                                         <i class="far fa-arrow-right store-category-arrow" aria-hidden="true"></i>
@@ -107,10 +103,10 @@
         </div>
 
         <section class="store-section store-deals" id="deals_section" aria-labelledby="store-deals-title">
-            <div class="store-section-heading">
+            <div class="store-section-heading store-deals-heading">
                 <h2 id="store-deals-title">Offres du jour</h2>
                 @if ($dayDeals->isNotEmpty())
-                    <span class="store-countdown"><i class="far fa-clock" aria-hidden="true"></i><span data-countdown="{{ \Carbon\Carbon::tomorrow()->getTimestamp() * 1000 }}" aria-label="Temps restant"></span></span>
+                    @include('user.layouts.deal-countdown')
                 @endif
             </div>
             @if ($dayDeals->isNotEmpty())

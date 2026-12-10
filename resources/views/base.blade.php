@@ -43,7 +43,6 @@
     @yield('style')
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-store.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-journey.css') }}">
-    <script async src="https://www.google.com/recaptcha/api.js"></script>
 </head>
 
 <body class="mdt-store">
@@ -52,8 +51,14 @@
     <header class="store-header">
         <div class="store-utility">
             <div class="store-width">
-                <span><i class="far fa-map-marker-alt" aria-hidden="true"></i> Témara · Maroc</span>
-                <a href="tel:+212808576413"><i class="far fa-headset" aria-hidden="true"></i> 080 857 64 13</a>
+                <a class="store-utility-place" href="{{ route('contact') }}#store-visit-title"><i class="far fa-map-marker-alt" aria-hidden="true"></i> {{ config('storefront.location') }}</a>
+                @if (config('storefront.tagline'))
+                    <p class="store-utility-tagline">{{ config('storefront.tagline') }}</p>
+                @endif
+                <div class="store-utility-links">
+                    <a href="mailto:{{ config('storefront.email') }}" aria-label="Écrire à {{ config('storefront.email') }}"><i class="far fa-envelope" aria-hidden="true"></i><span>{{ config('storefront.email') }}</span></a>
+                    <a href="tel:{{ config('storefront.phone_international') }}"><i class="far fa-headset" aria-hidden="true"></i> {{ config('storefront.phone') }}</a>
+                </div>
             </div>
         </div>
         <div class="store-masthead store-width">
@@ -64,13 +69,7 @@
                 <label class="sr-only" for="search">Rechercher un produit</label>
                 <input type="search" id="search" placeholder="Rechercher un produit…">
                 @if (isset($categories) && count($categories))
-                    <label class="sr-only" for="categorySelect">Catégorie</label>
-                    <select id="categorySelect" onchange="applyFilterByCategory()">
-                        <option value="">Catégories</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected((string) request('category') === (string) $category->id)>{{ $category->name }}</option>
-                        @endforeach
-                    </select>
+                    @include('user.layouts.category-picker')
                 @endif
                 <button type="submit" aria-label="Rechercher"><i class="far fa-search" aria-hidden="true"></i></button>
             </form>
@@ -84,14 +83,14 @@
                 </button>
             </div>
         </div>
-        <nav class="store-nav" aria-label="Navigation principale">
+        <nav class="store-nav" aria-label="Navigation principale" @if (request()->routeIs('home')) data-home-nav @endif>
             <div class="store-width">
                 <a href="{{ route('products') }}" @if(request()->routeIs('products', 'product')) aria-current="page" @endif><i class="far fa-th-large" aria-hidden="true"></i> Catalogue</a>
-                <a href="{{ route('home') }}#deals_section">Offres du jour</a>
-                <a href="{{ route('home') }}#selection_section">Notre sélection</a>
-                <a href="{{ route('contact') }}" @if(request()->routeIs('contact')) aria-current="page" @endif>Contact</a>
+                <a href="{{ route('home') }}#deals_section" class="store-nav-deals" data-nav-section="deals_section"><i class="far fa-bolt" aria-hidden="true"></i> Offres du jour</a>
+                <a href="{{ route('home') }}#selection_section" data-nav-section="selection_section"><i class="far fa-bookmark" aria-hidden="true"></i> Notre sélection</a>
+                <a href="{{ route('contact') }}" @if(request()->routeIs('contact')) aria-current="page" @endif><i class="far fa-comments" aria-hidden="true"></i> Contact</a>
                 @auth
-                    <a class="store-signout" href="{{ route('signout') }}">Déconnexion</a>
+                    <a class="store-signout" href="{{ route('signout') }}"><i class="far fa-sign-out" aria-hidden="true"></i> Déconnexion</a>
                 @endauth
             </div>
         </nav>
@@ -110,7 +109,7 @@
             <div>
                 <a class="store-wordmark" href="{{ route('home') }}">@include('user.layouts.brand-logo')</a>
                 <p>Informatique, accessoires et services à Témara.</p>
-                <a href="tel:+212808576413">080 857 64 13</a>
+                <a href="tel:{{ config('storefront.phone_international') }}">{{ config('storefront.phone') }}</a>
                 <div class="store-social">
                     <a href="https://www.facebook.com/mobidigitech" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
                     <a href="https://www.instagram.com/mobidigitech" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
@@ -165,7 +164,6 @@
     <script src="{{ asset('assets/user/js/popper.min.js') }}"></script>
     <script src="{{ asset('assets/user/js/bootstrap.min.js') }}"></script>
     <script src="{{ asset('assets/user/js/slick.min.js') }}"></script>
-    <script src="{{ asset('assets/user/js/countdown.js') }}"></script>
     <script src="{{ asset('assets/user/js/jquery-ui.js') }}"></script>
     <script src="{{ asset('assets/user/js/mdt-store.js') }}"></script>
     @yield('script')

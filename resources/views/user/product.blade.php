@@ -110,6 +110,13 @@
                 @else
                     <p>Vous avez une question sur ce produit ? <a href="{{ route('contact') }}">Contactez-nous.</a></p>
                 @endif
+                <aside class="store-delivery-note" aria-labelledby="product-delivery-title">
+                    <span class="store-delivery-note-icon"><i class="far fa-truck" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="product-delivery-title">Livraison express à Témara, Rabat et partout au Maroc</h2>
+                        <p>Commandez votre <strong>{{ $product->name }}</strong> chez Mobidigitech et profitez d’une livraison à domicile à <strong>Témara, Rabat, Harhoura, Salé</strong> et partout au Maroc. Notre service client est à votre écoute. Le paiement à la livraison est possible.</p>
+                    </div>
+                </aside>
             </div>
             <div id="reviews_tab" class="tab-pane" role="tabpanel" aria-labelledby="reviews-link">
                 @include('user.layouts.feedback-form', ['feedbackRoute' => route('review.store', ['id' => $product->id]), 'showRecaptcha' => false])
