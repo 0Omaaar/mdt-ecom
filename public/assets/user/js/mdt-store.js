@@ -145,6 +145,7 @@ if (heroSlider.length) {
     heroSlider.slick({
         arrows: false,
         dots: false,
+        rows: 0,
         fade: true,
         cssEase: 'cubic-bezier(0.22, 1, 0.36, 1)',
         speed: motionPreference.matches ? 0 : fadeDuration,
