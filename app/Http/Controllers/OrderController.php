@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\StorefrontPricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,15 +21,8 @@ use Illuminate\Support\Facades\Mail;
 
 class OrderController extends Controller
 {
-    public $session_id;
-
-    public function __construct()
-    {
-        $this->session_id = session()->getId();
-    }
-
     public function createOrder(Request $request){
-        $request->validate([
+        $validated = $request->validate([
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
             'adresse' => 'required|string|max:2000',
@@ -42,6 +36,7 @@ class OrderController extends Controller
             'note' => 'nullable|string|max:2000',
             'shipping_method' => 'required|in:local,transport,gratuite',
             'payment_method' => 'required|in:cod',
+            'cart_subtotal' => 'nullable|decimal:0,2|min:0',
         ]);
 
         try{
@@ -49,8 +44,13 @@ class OrderController extends Controller
 
 
             $cart = $this->getUserCart();
-            $cart = $cart ? Cart::lockForUpdate()->find($cart->id) : null;
-            if ($cart && $cart->items()->exists()) {
+            $cart = $cart ? Cart::lockForUpdate()->find($cart->id)?->applyStorefrontPrices() : null;
+            if ($cart && $cart->items->isNotEmpty()) {
+                if (isset($validated['cart_subtotal']) && StorefrontPricing::cents($validated['cart_subtotal']) !== StorefrontPricing::cents($cart->total_price)) {
+                    DB::rollBack();
+                    return back()->withInput()->with('error', 'Les prix du panier ont changé. Vérifiez le nouveau total avant de confirmer.');
+                }
+
                 if ($request->shipping_method === 'gratuite' && $cart->total_price < config('storefront.free_shipping_minimum')) {
                     DB::rollBack();
                     return back()->withInput()->withErrors(['shipping_method' => 'Ce panier n’est pas éligible à la livraison gratuite.']);
@@ -90,18 +90,16 @@ class OrderController extends Controller
 
                 // Preserve the purchased lines for the invoice even if the catalog changes.
                 $invoiceItems = [];
-                if($cart->items()->count() > 0){
-                    foreach($cart->items as $item){
-                        $orderItem = new OrderItem();
-                        $orderItem->order_id = $order->id;
-                        $orderItem->product_id = $item->product_id;
-                        $orderItem->quantity = $item->quantity;
-                        $orderItem->price = $item->price;
+                foreach ($cart->items as $item) {
+                    $orderItem = new OrderItem();
+                    $orderItem->order_id = $order->id;
+                    $orderItem->product_id = $item->product_id;
+                    $orderItem->quantity = $item->quantity;
+                    $orderItem->price = $item->price;
 
-                        $orderItem->save();
+                    $orderItem->save();
 
-                        $invoiceItems[] = ['name' => $item->product?->name ?? ('Produit #' . $item->product_id), 'quantity' => $item->quantity, 'price' => (string) $item->price];
-                    }
+                    $invoiceItems[] = ['name' => $item->product->name, 'quantity' => $item->quantity, 'price' => (string) $item->price];
                 }
 
                 $order->update(['invoice_items' => $invoiceItems]);
@@ -147,7 +145,7 @@ class OrderController extends Controller
         if(Auth::check()){
             $cart = Cart::where('user_id', Auth::user()->id)->first();
         }else{
-            $cart = Cart::where('session_id', $this->session_id)->first();
+            $cart = Cart::where('session_id', session()->getId())->first();
         }
         return $cart;
     }

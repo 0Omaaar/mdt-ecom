@@ -16,6 +16,7 @@
 .store-detail-price { margin: 17px 0; }
 .store-detail-price strong { font-size: 2.05rem; }
 .store-detail-price del { font-size: .92rem; }
+.store-detail-price .store-price-discount { align-self: center; margin-inline-start: 4px; padding: 4px 9px; font-size: .86rem; }
 .store-buy { display: flex; flex-wrap: wrap; gap: 8px; }
 .store-quantity { width: max-content; display: inline-flex; align-items: center; gap: 0; min-height: 43px; border: 1px solid var(--store-line); border-radius: 8px; background: #fff; }
 .store-quantity .store-icon { min-width: 34px; min-height: 38px; }

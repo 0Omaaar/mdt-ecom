@@ -21,14 +21,14 @@
                             <a class="store-cart-image" href="{{ route('product', $item->product_id) }}" tabindex="-1" aria-hidden="true">@include('user.layouts.product-image', ['itemProduct' => $item->product])</a>
                             <div class="store-cart-product">
                                 <a href="{{ route('product', $item->product_id) }}">{{ $item->product->name }}</a>
-                                <small>{{ $item->product->price }} DH / unité</small>
+                                <small>{{ $item->price }} DH / unité</small>
                             </div>
                             <div class="store-quantity">
                                 <a href="{{ route('cart.decreaseQuantity', ['id' => $item->id]) }}" class="store-icon" aria-label="Diminuer la quantité de {{ $item->product->name }}"><i class="far fa-minus" aria-hidden="true"></i></a>
                                 <span aria-label="Quantité">{{ $item->quantity }}</span>
                                 <a href="{{ route('cart.addQuantity', ['id' => $item->id]) }}" class="store-icon" aria-label="Augmenter la quantité de {{ $item->product->name }}"><i class="far fa-plus" aria-hidden="true"></i></a>
                             </div>
-                            <strong class="store-line-total">{{ $item->quantity * $item->product->price }} DH</strong>
+                            <strong class="store-line-total">{{ number_format($item->quantity * $item->price, 2, '.', '') }} DH</strong>
                             <form action="{{ route('removeItemFromCart', ['id' => $item->id]) }}" method="POST">
                                 @csrf
                                 @method('DELETE')

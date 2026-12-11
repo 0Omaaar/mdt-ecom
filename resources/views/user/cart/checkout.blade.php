@@ -22,6 +22,7 @@
         @endphp
         <form class="store-checkout-layout" action="{{ route('order.create') }}" method="POST">
             @csrf
+            <input type="hidden" name="cart_subtotal" value="{{ $cart->total_price }}">
             <section class="store-panel store-form" aria-labelledby="billing-title">
                 <h2 id="billing-title">Coordonnées de facturation</h2>
                 <fieldset class="store-choice-fieldset">
@@ -80,8 +81,8 @@
                     @foreach ($cart->items as $item)
                         <li>
                             @include('user.layouts.product-image', ['itemProduct' => $item->product])
-                            <div>{{ $item->product->name }}<small>{{ $item->quantity }} × {{ $item->product->price }} DH</small></div>
-                            <strong>{{ $item->quantity * $item->product->price }} DH</strong>
+                            <div>{{ $item->product->name }}<small>{{ $item->quantity }} × {{ $item->price }} DH</small></div>
+                            <strong>{{ number_format($item->quantity * $item->price, 2, '.', '') }} DH</strong>
                         </li>
                     @endforeach
                 </ul>

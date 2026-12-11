@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\HomepageOffer;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\SubCategory;
+use App\Support\StorefrontPricing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 
@@ -54,50 +57,72 @@ class ManageContentController extends Controller
         }
     }
 
-    public function offer1(){
-        $products = Product::all();
+    public function offer(string $slot)
+    {
+        $subject = HomepageOffer::SUBJECTS[$slot];
+        $offers = StorefrontPricing::offers();
+        $offer = $offers->get($subject) ?? new HomepageOffer(['subject' => $subject]);
+        $otherOffer = $offers->first(fn (HomepageOffer $candidate) => $candidate->subject !== $subject);
+        $products = Product::with('images')->orderBy('name')->get();
 
-        return view('admin.manage_content.offers.offer1', compact('products'));
+        return view('admin.manage_content.offers.layout', compact('products', 'offer', 'otherOffer', 'slot'));
     }
 
-    public function uploadPathProductOffer1(Request $request){
-        try{
-            $oldSetting = Setting::where('subject', 'offre1-produit-id')->first();
-            if($oldSetting){
-                $oldSetting->delete();
+    public function updateOffer(Request $request, string $slot)
+    {
+        $data = $request->validate([
+            'product_id' => 'nullable|integer|exists:products,id',
+            'title' => 'nullable|string|max:110',
+            'description' => 'nullable|string|max:180',
+            'button' => 'nullable|string|max:45',
+            'discount' => 'nullable|integer|min:0|max:100',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072|dimensions:max_width=2400,max_height=2400',
+            'remove_image' => 'sometimes|boolean',
+        ]);
+
+        $subject = HomepageOffer::SUBJECTS[$slot];
+        $directory = public_path(HomepageOffer::IMAGE_DIRECTORY);
+        $uploaded = $request->file('image');
+        $filename = $uploaded?->hashName();
+
+        try {
+            if ($uploaded) {
+                File::ensureDirectoryExists($directory);
+                $uploaded->move($directory, $filename);
             }
-            $setting = new Setting();
-            $setting->subject = 'offre1-produit-id';
-            $setting->content = $request->product_id;
-            $setting->save();
 
-            return redirect()->back()->with('success', 'Chemin Produit Affecté avec succès');
-        }catch(\Exception $e){
-            return redirect()->back()->with('error', 'Une erreur est survenue lors d\'affectation du produit !');
-        }
-    }
+            $replaced = DB::transaction(function () use ($data, $subject, $filename) {
+                $offer = HomepageOffer::where('subject', $subject)->latest('id')->lockForUpdate()->first()
+                    ?? new HomepageOffer(['subject' => $subject]);
+                $previous = $offer->imageFile();
+                $image = $filename ?? (!empty($data['remove_image']) ? null : $previous);
+                $offer->fill([
+                    'content' => $data['product_id'] ?? null,
+                    'optional_content_1' => $data['title'] ?? null,
+                    'optional_content_2' => $data['description'] ?? null,
+                    'optional_content_3' => [
+                        'discount' => isset($data['discount']) ? (int) $data['discount'] : null,
+                        'button' => $data['button'] ?? null,
+                        'image' => $image,
+                    ],
+                ])->save();
 
-    public function offer2(){
-        $products = Product::all();
-
-        return view('admin.manage_content.offers.offer2', compact('products'));
-    }
-
-    public function uploadPathProductOffer2(Request $request){
-        try{
-            $oldSetting = Setting::where('subject', 'offre2-produit-id')->first();
-            if($oldSetting){
-                $oldSetting->delete();
+                return $previous !== $image ? $previous : null;
+            }, 3);
+        } catch (\Throwable $exception) {
+            if ($filename) {
+                File::delete($directory . DIRECTORY_SEPARATOR . $filename);
             }
-            $setting = new Setting();
-            $setting->subject = 'offre2-produit-id';
-            $setting->content = $request->product_id;
-            $setting->save();
+            report($exception);
 
-            return redirect()->back()->with('success', 'Chemin Produit Affecté avec succès');
-        }catch(\Exception $e){
-            return redirect()->back()->with('error', 'Une erreur est survenue lors d\'affectation du produit !');
+            return back()->withInput()->with('error', 'L’offre n’a pas pu être enregistrée.');
         }
+
+        if ($replaced) {
+            File::delete($directory . DIRECTORY_SEPARATOR . $replaced);
+        }
+
+        return redirect()->route('admin.content.offer' . $slot)->with('success', 'Offre enregistrée.');
     }
 
     public function dayDealsProducts(){
@@ -110,31 +135,6 @@ class ManageContentController extends Controller
     }
 
 
-    public function uploadOffre1(Request $request){
-        if ($request->hasFile('offre1')) {
-            $imageName = "img_02.jpg";
-            $request->file('offre1')->move(public_path('assets/user/images/offer/electronic/'), $imageName);
-        }
-    }
-
-    public function deleteOffre1(){
-        if(File::exists(public_path('assets/user/images/offer/electronic/img_02.jpg'))){
-            File::delete(public_path('assets/user/images/offer/electronic/img_02.jpg'));
-        }
-    }
-
-    public function uploadOffre2(Request $request){
-        if ($request->hasFile('offre2')) {
-            $imageName = "img_03.jpg";
-            $request->file('offre2')->move(public_path('assets/user/images/offer/electronic/'), $imageName);
-        }
-    }
-
-    public function deleteOffre2(){
-        if(File::exists(public_path('assets/user/images/offer/electronic/img_03.jpg'))){
-            File::delete(public_path('assets/user/images/offer/electronic/img_03.jpg'));
-        }
-    }
     public function uploadS1(Request $request){
         if ($request->hasFile('slider1')) {
             $imageName = "img_01.png";

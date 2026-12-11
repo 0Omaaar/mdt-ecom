@@ -1,4 +1,9 @@
 <article class="store-product">
+    @php
+        $offerDiscount = \App\Support\StorefrontPricing::discount($itemProduct);
+        $storefrontPrice = \App\Support\StorefrontPricing::unitPrice($itemProduct);
+        $referencePrice = $offerDiscount ? number_format($itemProduct->price, 2, '.', '') : $itemProduct->old_price;
+    @endphp
     <a class="store-product-media" href="{{ route('product', $itemProduct->id) }}" tabindex="-1" aria-hidden="true">
         @include('user.layouts.product-image', ['itemProduct' => $itemProduct])
         <span class="store-stock {{ $itemProduct->stock_status === 'instock' ? 'is-available' : 'is-unavailable' }}">{{ $itemProduct->stock_status === 'instock' ? 'En stock' : 'Rupture de stock' }}</span>
@@ -17,9 +22,12 @@
         <h3><a href="{{ route('product', $itemProduct->id) }}">{{ $itemProduct->name }}</a></h3>
         <div class="store-product-bottom">
             <div class="store-price">
-                <strong>{{ $itemProduct->price }} <small>DH</small></strong>
-                @if ($itemProduct->old_price)
-                    <del>{{ $itemProduct->old_price }} DH</del>
+                <strong>{{ $storefrontPrice }} <small>DH</small></strong>
+                @if ($referencePrice !== null && ($offerDiscount || $referencePrice > $storefrontPrice))
+                    <del><span class="sr-only">Prix précédent </span>{{ $referencePrice }} DH</del>
+                @endif
+                @if ($offerDiscount)
+                    <span class="store-price-discount"><span class="sr-only">Remise de </span>−{{ $offerDiscount }} %</span>
                 @endif
             </div>
         </div>

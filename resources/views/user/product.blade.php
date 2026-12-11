@@ -6,6 +6,9 @@
 @section('og_type', 'product')
 @php
     $productImage = \App\Support\CatalogImages::thumbnail($product);
+    $offerDiscount = \App\Support\StorefrontPricing::discount($product);
+    $storefrontPrice = \App\Support\StorefrontPricing::unitPrice($product);
+    $referencePrice = $offerDiscount ? number_format($product->price, 2, '.', '') : $product->old_price;
 @endphp
 @section('og_image', $productImage)
 
@@ -24,7 +27,7 @@
     "offers": {
         "@type": "Offer",
         "priceCurrency": "MAD",
-        "price": "{{ $product->price }}",
+        "price": "{{ $storefrontPrice }}",
         "availability": "{{ $product->stock_status === 'instock' ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}",
         "seller": {
             "@type": "Organization",
@@ -81,8 +84,13 @@
             <h1 id="product-title">{{ $product->name }}</h1>
             <div class="store-rich-text">{!! html_entity_decode($product->brief_description ?? '') !!}</div>
             <div class="store-price store-detail-price">
-                <strong>{{ $product->price }} <small>DH</small></strong>
-                @if ($product->old_price)<del>{{ $product->old_price }} DH</del>@endif
+                <strong>{{ $storefrontPrice }} <small>DH</small></strong>
+                @if ($referencePrice !== null && ($offerDiscount || $referencePrice > $storefrontPrice))
+                    <del><span class="sr-only">Prix précédent </span>{{ $referencePrice }} DH</del>
+                @endif
+                @if ($offerDiscount)
+                    <span class="store-price-discount"><span class="sr-only">Remise de </span>−{{ $offerDiscount }} %</span>
+                @endif
             </div>
             <form class="store-buy" action="{{ route('addToCart', ['id' => $product->id]) }}" id="cartForm" method="POST">
                 @csrf

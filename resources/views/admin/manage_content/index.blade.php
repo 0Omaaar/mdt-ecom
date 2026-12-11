@@ -12,8 +12,8 @@
     <div class="admin-content-grid">
         @foreach ([
             ['Diaporama', 'Images, titres et liens des trois diapositives.', 'admin.content.sliders', 'slider/electronic/img_01.png', 'ft-image'],
-            ['Offre vedette 1', 'Visuel et produit associé à la première offre.', 'admin.content.offer1', 'offer/electronic/img_02.jpg', 'ft-tag'],
-            ['Offre vedette 2', 'Visuel et produit associé à la deuxième offre.', 'admin.content.offer2', 'offer/electronic/img_03.jpg', 'ft-tag'],
+            ['Offre vedette 1', 'Produit, visuel, texte et pourcentage affiché.', 'admin.content.offer1', null, 'ft-tag'],
+            ['Offre vedette 2', 'Produit, visuel, texte et pourcentage affiché.', 'admin.content.offer2', null, 'ft-tag'],
             ['Offres du jour', 'Produits affichés dans les offres du jour.', 'admin.content.dayDeals', null, 'ft-clock'],
         ] as [$title, $description, $destination, $image, $icon])
             <a href="{{ route($destination) }}" class="admin-content-tile">

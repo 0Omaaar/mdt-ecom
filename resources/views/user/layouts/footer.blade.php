@@ -50,7 +50,7 @@
                                     <img src="{{ \App\Support\CatalogImages::thumbnail($product) }}" width="54" height="54" alt="" loading="lazy" decoding="async" data-store-image>
                                     <span class="store-footer-product-copy">
                                         <span class="store-footer-product-name">{{ $product->name }}</span>
-                                        <strong>{{ $product->price }} DH</strong>
+                                        <strong>{{ \App\Support\StorefrontPricing::unitPrice($product) }} DH</strong>
                                     </span>
                                     <i class="far fa-arrow-right" aria-hidden="true"></i>
                                 </a>

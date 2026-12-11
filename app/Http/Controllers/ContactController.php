@@ -23,14 +23,6 @@ use Illuminate\Support\Facades\Http;
 
 class ContactController extends Controller
 {
-    public $session_id;
-
-    public function __construct()
-    {
-        $this->session_id = session()->getId();
-    }
-
-
     public function index()
     {
         $categories = Category::all();
@@ -155,7 +147,7 @@ class ContactController extends Controller
         if (Auth::check()) {
             $cart = Cart::where('user_id', Auth::user()->id)->first();
         } else {
-            $cart = Cart::where('session_id', $this->session_id)->first();
+            $cart = Cart::where('session_id', session()->getId())->first();
         }
         return $cart;
     }

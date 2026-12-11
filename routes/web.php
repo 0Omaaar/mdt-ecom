@@ -245,21 +245,19 @@ Route::get('/admin/manage/content/index', [ManageContentController::class, 'inde
 
 
     //offers
-    Route::get('/admin/manage/content/offer1', [ManageContentController::class, 'offer1'])->middleware('auth', 'isAdmin')->name('admin.content.offer1');
-    Route::get('/admin/manage/content/offer2', [ManageContentController::class, 'offer2'])->middleware('auth', 'isAdmin')->name('admin.content.offer2');
-    Route::post('/offer1/upload', [ManageContentController::class, 'uploadOffre1'])->name('offre1.upload');
-    Route::delete('/offer1/delete', [ManageContentController::class, 'deleteOffre1'])->name('offre1.delete');
-    Route::post('/admin/offer1/path-product', [ManageContentController::class, 'uploadPathProductOffer1'])->middleware('auth', 'isAdmin')->name('admin.content.offer1.path-product');
-    Route::post('/offer2/upload', [ManageContentController::class, 'uploadOffre2'])->name('offre2.upload');
-    Route::delete('/offer2/delete', [ManageContentController::class, 'deleteOffre2'])->name('offre2.delete');
-    Route::post('/admin/offer2/path-product', [ManageContentController::class, 'uploadPathProductOffer2'])->middleware('auth', 'isAdmin')->name('admin.content.offer2.path-product');
+    Route::middleware(['auth', 'isAdmin'])->group(function () {
+        foreach ([1, 2] as $slot) {
+            Route::get('/admin/manage/content/offer' . $slot, [ManageContentController::class, 'offer'])
+                ->defaults('slot', (string) $slot)->name('admin.content.offer' . $slot);
+            Route::post('/admin/offer' . $slot . '/path-product', [ManageContentController::class, 'updateOffer'])
+                ->defaults('slot', (string) $slot)->name('admin.content.offer' . $slot . '.path-product');
+        }
+    });
 
 
 
     //day deals
     Route::get('/admin/manage/content/dayDeals', [ManageContentController::class, 'dayDealsProducts'])->middleware('auth', 'isAdmin')->name('admin.content.dayDeals');
-    Route::post('/offer1/upload', [ManageContentController::class, 'uploadOffre1'])->name('offre1.upload');
-    Route::delete('/offer1/delete', [ManageContentController::class, 'deleteOffre1'])->name('offre1.delete');
 
 
 Route::get('/admin/settings/index', [SettingsContoller::class, 'index'])->middleware('auth', 'isAdmin')->name('admin.settings.index');

@@ -4,26 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Cart;
-use Illuminate\Http\Request;
 use App\Models\Category;
+use App\Models\HomepageOffer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\SubCategory;
+use App\Support\StorefrontPricing;
 use ComposerAutoloaderInit7e8c3c14ff33b199b4a0838993eb8423;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
 class HomeController extends Controller
 {
-
-    public $session_id;
-
-    public function __construct()
-    {
-        $this->session_id = session()->getId();
-    }
-
     public function index()
     {
         $categories = Category::all();
@@ -52,8 +46,9 @@ class HomeController extends Controller
         $latestProducts = Product::latest()->take(10)->get();
         $latestProducts = $this->attachDolibarrImagesToProducts($latestProducts);
 
-        $offer1 = Setting::where('subject', 'offre1-produit-id')->first();
-        $offer2 = Setting::where('subject', 'offre2-produit-id')->first();
+        $offerSettings = StorefrontPricing::offers()->load('product.images');
+        $homepageOffers = collect(HomepageOffer::SUBJECTS)->map(fn ($subject) => $offerSettings->get($subject))
+            ->filter(fn ($offer) => $offer?->product);
         $slider1 = Setting::where('subject', 'content-slider-1')->first();
         $slider2 = Setting::where('subject', 'content-slider-2')->first();
         $slider3 = Setting::where('subject', 'content-slider-3')->first();
@@ -65,8 +60,7 @@ class HomeController extends Controller
             'dayDeals',
             'cart',
             'randomProducts',
-            'offer1',
-            'offer2',
+            'homepageOffers',
             'slider1',
             'slider2',
             'slider3',
@@ -201,7 +195,7 @@ class HomeController extends Controller
         if (Auth::check()) {
             $cart = Cart::where('user_id', Auth::user()->id)->first();
         } else {
-            $cart = Cart::where('session_id', $this->session_id)->first();
+            $cart = Cart::where('session_id', session()->getId())->first();
         }
         return $cart;
     }

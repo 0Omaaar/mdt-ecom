@@ -5,6 +5,7 @@
             <button class="store-icon" type="button" data-store-close aria-label="Fermer le panier"><i class="far fa-times" aria-hidden="true"></i></button>
         </div>
 
+        @php($cart?->applyStorefrontPrices())
         @if ($cart && $cart->items->isNotEmpty())
             <ul class="store-drawer-items">
                 @foreach ($cart->items as $item)
@@ -12,7 +13,7 @@
                         @include('user.layouts.product-image', ['itemProduct' => $item->product])
                         <div>
                             <a href="{{ route('product', $item->product->id) }}">{{ $item->product->name }}</a>
-                            <small>{{ $item->quantity }} × {{ $item->product->price }} DH</small>
+                            <small>{{ $item->quantity }} × {{ $item->price }} DH</small>
                         </div>
                         <form action="{{ route('removeItemFromCart', ['id' => $item->id]) }}" method="POST">
                             @csrf

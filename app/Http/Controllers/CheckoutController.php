@@ -11,16 +11,8 @@ use Illuminate\Support\Facades\Auth;
 
 class CheckoutController extends Controller
 {
-    public $session_id;
-
-    public function __construct()
-    {
-        $this->session_id = session()->getId();
-    }
-
-
     public function checkoutPage(){
-        $cart = $this->getUserCart();
+        $cart = $this->getUserCart()?->applyStorefrontPrices();
         $categories = Category::all();
         $randomProducts = Product::inRandomOrder()->take(6)->get();
 
@@ -51,7 +43,7 @@ class CheckoutController extends Controller
         if(Auth::check()){
             $cart = Cart::where('user_id', Auth::user()->id)->first();
         }else{
-            $cart = Cart::where('session_id', $this->session_id)->first();
+            $cart = Cart::where('session_id', session()->getId())->first();
         }
         return $cart;
     }

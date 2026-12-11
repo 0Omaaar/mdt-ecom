@@ -4,6 +4,10 @@
 @section('seo_description', 'Mobidigitech - Votre marketplace N°1 au Maroc. Découvrez des milliers de produits: PC portables, téléphones, accessoires informatique. Livraison rapide et prix compétitifs.')
 @section('seo_keywords', 'Mobidigitech, eCommerce Maroc, marketplace Maroc, PC portable Maroc, téléphone Maroc, accessoires informatique Maroc, boutique en ligne')
 
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/mdt-home-offers.css') }}">
+@endsection
+
 @section('seo_schema')
 <script type="application/ld+json">
 {
@@ -146,17 +150,15 @@
             </div>
         </section>
 
-        @if (!empty($offer1->content) || !empty($offer2->content))
-            <div class="store-section store-offers">
-                @foreach ([[$offer1, 'img_02.jpg'], [$offer2, 'img_03.jpg']] as [$offer, $image])
-                    @if (!empty($offer->content))
-                        <a class="store-offer" href="{{ route('product', $offer->content) }}">
-                            <img src="{{ asset('assets/user/images/offer/electronic/' . $image) }}" alt="" loading="lazy" data-store-image>
-                            <span>Découvrir l’offre <i class="far fa-arrow-right" aria-hidden="true"></i></span>
-                        </a>
-                    @endif
+        @if ($homepageOffers->isNotEmpty())
+            <section class="store-section featured-offers" id="offres-vedettes" aria-label="Offres vedettes">
+                @foreach ($homepageOffers as $slot => $offer)
+                    @include('user.layouts.featured-offer', [
+                        'banner' => $offer->bannerData(\App\Support\StorefrontPricing::discount($offer->product) ?: null),
+                        'offerUrl' => route('product', $offer->product),
+                    ])
                 @endforeach
-            </div>
+            </section>
         @endif
 
         @if ($bestCategories->isNotEmpty())
