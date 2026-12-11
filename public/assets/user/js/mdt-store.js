@@ -136,13 +136,42 @@ if (homeNav) {
     window.addEventListener('hashchange', updateHomeNav);
 }
 
+const backToTop = document.querySelector('.store-back-top');
+if (backToTop) {
+    const root = document.documentElement;
+    const header = document.querySelector('.store-header');
+    const utility = document.querySelector('.store-utility');
+    const overlays = [document.getElementById('cookie-consent-banner'), cartFeedback];
+
+    function updateHomeScroll() {
+        header.classList.toggle('is-stuck', window.scrollY >= utility.offsetHeight);
+        backToTop.hidden = window.scrollY < window.innerHeight * 0.7;
+    }
+
+    function updateHomeScrollSpacing() {
+        root.style.setProperty('--store-header-height', header.offsetHeight + 'px');
+        const overlaySpace = Math.max(0, ...overlays.map(overlay => overlay.offsetHeight
+            ? root.clientHeight - overlay.getBoundingClientRect().top
+            : 0));
+        backToTop.style.setProperty('--store-bottom-overlay', overlaySpace + 'px');
+        updateHomeScroll();
+    }
+
+    updateHomeScrollSpacing();
+    const scrollSpacing = new ResizeObserver(updateHomeScrollSpacing);
+    [header, utility, ...overlays].forEach(element => scrollSpacing.observe(element));
+    window.addEventListener('scroll', updateHomeScroll, { passive: true });
+    window.addEventListener('resize', updateHomeScrollSpacing);
+    window.addEventListener('pageshow', updateHomeScrollSpacing);
+}
+
 const countdown = document.querySelector('[data-countdown]');
 if (countdown) {
     const deadline = Number(countdown.dataset.countdown);
     const hours = countdown.querySelector('[data-countdown-hours]');
     const minutes = countdown.querySelector('[data-countdown-minutes]');
     const seconds = countdown.querySelector('[data-countdown-seconds]');
-    const caption = countdown.querySelector('.store-countdown-copy span');
+    const caption = countdown.querySelector('[data-countdown-caption]');
 
     function updateCountdown() {
         const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -152,6 +181,7 @@ if (countdown) {
             countdown.setAttribute('aria-label', time[0] + ' heures, ' + time[1] + ' minutes et ' + time[2] + ' secondes avant la fin de la journée');
             window.setTimeout(updateCountdown, 1000 - (Date.now() % 1000));
         } else {
+            countdown.setAttribute('data-countdown-expired', '');
             caption.textContent = 'Journée terminée';
             countdown.setAttribute('aria-label', caption.textContent);
         }

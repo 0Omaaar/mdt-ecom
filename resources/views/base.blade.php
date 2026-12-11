@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" @if (request()->routeIs('home')) class="store-home-page" @endif>
 
 <head>
 
@@ -47,22 +47,23 @@
     <link rel="stylesheet" href="{{ asset('assets/mdt-account.css') }}">
 </head>
 
-<body class="mdt-store">
+<body class="mdt-store" @if (request()->routeIs('home')) id="store-top" tabindex="-1" @endif>
     <a class="sr-only sr-only-focusable store-skip" href="#store-content">Aller au contenu</a>
 
-    <header class="store-header">
-        <div class="store-utility">
-            <div class="store-width">
-                <a class="store-utility-place" href="{{ route('contact') }}#store-visit-title"><i class="far fa-map-marker-alt" aria-hidden="true"></i> {{ config('storefront.location') }}</a>
-                @if (config('storefront.tagline'))
-                    <p class="store-utility-tagline">{{ config('storefront.tagline') }}</p>
-                @endif
-                <div class="store-utility-links">
-                    <a href="mailto:{{ config('storefront.email') }}" aria-label="Écrire à {{ config('storefront.email') }}"><i class="far fa-envelope" aria-hidden="true"></i><span>{{ config('storefront.email') }}</span></a>
-                    <a href="tel:{{ config('storefront.phone_international') }}"><i class="far fa-headset" aria-hidden="true"></i> {{ config('storefront.phone') }}</a>
-                </div>
+    <div class="store-utility">
+        <div class="store-width">
+            <a class="store-utility-place" href="{{ route('contact') }}#store-visit-title"><i class="far fa-map-marker-alt" aria-hidden="true"></i> {{ config('storefront.location') }}</a>
+            @if (config('storefront.tagline'))
+                <p class="store-utility-tagline">{{ config('storefront.tagline') }}</p>
+            @endif
+            <div class="store-utility-links">
+                <a href="mailto:{{ config('storefront.email') }}" aria-label="Écrire à {{ config('storefront.email') }}"><i class="far fa-envelope" aria-hidden="true"></i><span>{{ config('storefront.email') }}</span></a>
+                <a href="tel:{{ config('storefront.phone_international') }}"><i class="far fa-headset" aria-hidden="true"></i> {{ config('storefront.phone') }}</a>
             </div>
         </div>
+    </div>
+
+    <header class="store-header">
         <div class="store-masthead store-width">
             <button class="store-icon store-menu-trigger" type="button" data-store-dialog="store-menu" aria-label="Ouvrir le menu"><i class="far fa-bars" aria-hidden="true"></i></button>
             <a class="store-wordmark" href="{{ route('home') }}" aria-label="Mobidigitech, accueil">@include('user.layouts.brand-logo')</a>
@@ -112,6 +113,12 @@
         @include('user.layouts.alert')
         @yield('content')
     </div>
+
+    @if (request()->routeIs('home'))
+        <a class="store-back-top" href="#store-top" aria-label="Retour en haut de page" title="Retour en haut de page" hidden>
+            <i class="far fa-arrow-up" aria-hidden="true"></i>
+        </a>
+    @endif
 
     <footer class="store-footer">
         <div class="store-width store-footer-grid">
