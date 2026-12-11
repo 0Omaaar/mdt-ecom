@@ -91,7 +91,7 @@
         </div>
         <nav class="store-nav" aria-label="Navigation principale" @if (request()->routeIs('home')) data-home-nav @endif>
             <div class="store-width">
-                <a href="{{ route('products') }}" @if(request()->routeIs('products', 'product')) aria-current="page" @endif><i class="far fa-th-large" aria-hidden="true"></i> Catalogue</a>
+                <a href="{{ route('products') }}" class="store-nav-catalogue" @if(request()->routeIs('products', 'product')) aria-current="page" @endif><i class="far fa-th-large" aria-hidden="true"></i> Catalogue</a>
                 <a href="{{ route('home') }}#deals_section" class="store-nav-deals" data-nav-section="deals_section"><i class="far fa-bolt" aria-hidden="true"></i> Offres du jour</a>
                 <a href="{{ route('home') }}#selection_section" data-nav-section="selection_section"><i class="far fa-bookmark" aria-hidden="true"></i> Notre sélection</a>
                 <a href="{{ route('contact') }}" @if(request()->routeIs('contact')) aria-current="page" @endif><i class="far fa-comments" aria-hidden="true"></i> Contact</a>

@@ -67,11 +67,13 @@
                                     @endif
                                 </a>
                                 @if ($category->subCategories->isNotEmpty())
-                                    <details>
-                                        <summary aria-label="Sous-catégories de {{ $category->name }}" title="Voir les sous-catégories"><i class="far fa-chevron-down" aria-hidden="true"></i></summary>
-                                        @foreach ($category->subCategories as $subcategory)
-                                            <a class="subcategory-link" data-id="{{ $subcategory->name }}" href="{{ route('products', ['subcategory' => $subcategory->name]) }}">{{ $subcategory->name }}</a>
-                                        @endforeach
+                                        <details name="store-aisles">
+                                            <summary aria-label="Sous-catégories de {{ $category->name }}"><i class="far fa-chevron-down" aria-hidden="true"></i></summary>
+                                            <ul class="store-subcategories">
+                                                @foreach ($category->subCategories as $subcategory)
+                                                    <li><a class="subcategory-link" data-id="{{ $subcategory->name }}" href="{{ route('products', ['subcategory' => $subcategory->name]) }}">{{ $subcategory->name }}</a></li>
+                                                @endforeach
+                                            </ul>
                                     </details>
                                 @endif
                             </article>
@@ -102,6 +104,13 @@
                             </article>
                         </div>
                     @endforeach
+                </div>
+                <div class="store-hero-controls" role="group" aria-label="Commandes du carrousel" hidden>
+                    <div data-hero-dots></div>
+                    <button type="button" class="store-hero-toggle" aria-label="Mettre en pause le défilement" data-hero-toggle hidden>
+                        <i class="far fa-pause" aria-hidden="true"></i>
+                    </button>
+                    <div class="store-hero-arrows" data-hero-arrows></div>
                 </div>
             </section>
         </div>

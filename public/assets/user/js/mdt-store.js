@@ -112,17 +112,48 @@ function bindStoreImages(container) {
 
 bindStoreImages(document);
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroSlider = $('.store-hero-slider');
+if (heroSlider.length) {
+    const controls = document.querySelector('.store-hero-controls');
+    const toggle = controls.querySelector('[data-hero-toggle]');
+    const toggleIcon = toggle.querySelector('i');
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const fadeDuration = 360;
+    let paused = false;
 
-$('.store-hero-slider').slick({
-    arrows: true,
-    dots: true,
-    autoplay: !reduceMotion,
-    autoplaySpeed: 6500,
-    speed: reduceMotion ? 0 : 320,
-    prevArrow: '<button type="button" class="store-slider-previous" aria-label="Diapositive précédente"><i class="far fa-arrow-left" aria-hidden="true"></i></button>',
-    nextArrow: '<button type="button" class="store-slider-next" aria-label="Diapositive suivante"><i class="far fa-arrow-right" aria-hidden="true"></i></button>'
-});
+    heroSlider.slick({
+        arrows: true,
+        appendArrows: controls.querySelector('[data-hero-arrows]'),
+        dots: true,
+        appendDots: controls.querySelector('[data-hero-dots]'),
+        fade: true,
+        cssEase: 'ease-in-out',
+        speed: motionPreference.matches ? 0 : fadeDuration,
+        autoplay: !motionPreference.matches,
+        autoplaySpeed: 6500,
+        pauseOnDotsHover: true,
+        prevArrow: '<button type="button" aria-label="Diapositive précédente"><i class="far fa-arrow-left" aria-hidden="true"></i></button>',
+        nextArrow: '<button type="button" aria-label="Diapositive suivante"><i class="far fa-arrow-right" aria-hidden="true"></i></button>'
+    });
+
+    function updateHeroPlayback() {
+        const reduced = motionPreference.matches;
+        heroSlider.slick('slickSetOption', 'speed', reduced ? 0 : fadeDuration, false);
+        heroSlider.slick(paused || reduced ? 'slickPause' : 'slickPlay');
+        toggle.hidden = reduced;
+        toggle.setAttribute('aria-label', paused ? 'Relancer le défilement' : 'Mettre en pause le défilement');
+        toggleIcon.classList.toggle('fa-play', paused);
+        toggleIcon.classList.toggle('fa-pause', !paused);
+    }
+
+    toggle.addEventListener('click', () => {
+        paused = !paused;
+        updateHeroPlayback();
+    });
+    motionPreference.addEventListener('change', updateHeroPlayback);
+    toggle.hidden = motionPreference.matches;
+    controls.hidden = false;
+}
 
 const categoryPicker = document.querySelector('[data-store-category-picker]');
 if (categoryPicker) {
