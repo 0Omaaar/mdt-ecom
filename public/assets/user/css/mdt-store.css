@@ -223,6 +223,10 @@ body:has(.store-drawer[open]) { overflow: hidden; }
 .store-drawer-content { padding: 24px; }
 .store-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 15px; margin-bottom: 18px; border-bottom: 1px solid var(--store-line); }
 .store-drawer-heading h2 { margin: 0; font-size: 1.52rem; letter-spacing: -.04em; }
+.store-cart-feedback { margin: 0; font-size: .84rem; }
+.store-cart-feedback:not(:empty) { margin-bottom: 12px; padding: 8px 10px; border-radius: 6px; background: var(--store-soft); }
+.store-cart-feedback.is-error { background: #f6e6df; color: #852c27; }
+#store-cart button[aria-busy="true"] { opacity: .6; cursor: progress; }
 .store-drawer-links > a { display: block; padding-block: 12px; border-bottom: 1px solid var(--store-line); }
 .store-drawer-items { padding: 0; list-style: none; }
 .store-drawer-items li { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-block: 10px; border-bottom: 1px solid var(--store-line); }

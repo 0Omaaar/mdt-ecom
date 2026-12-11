@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Support\StorefrontPricing;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -52,34 +53,49 @@ class CartController extends Controller
 
         $message = 'Produit ajouté au panier.';
         if ($request->expectsJson()) {
-            return response()->json([
-                'message' => $message,
-                'count' => $cart->items->count(),
-                'drawer' => view('user.layouts.panier', ['cart' => $cart])->render(),
-            ]);
+            return $this->drawerResponse($cart, $message);
         }
 
         return back()->with('success', $message);
     }
 
-    public function removeItemFromCart($id)
+    public function removeItemFromCart(Request $request, $id)
     {
         try {
-            DB::transaction(function () use ($id) {
+            $cart = DB::transaction(function () use ($id) {
                 $cart = Cart::lockForUpdate()->findOrFail($this->getUserCart()?->id);
                 $cart->items()->findOrFail($id)->delete();
 
                 if ($cart->items()->exists()) {
-                    $cart->applyStorefrontPrices(persist: true);
-                } else {
-                    $cart->delete();
+                    return $cart->applyStorefrontPrices(persist: true);
                 }
+
+                $cart->delete();
+
+                return null;
             }, 3);
         } catch (ModelNotFoundException) {
-            return back()->with('error', 'Cet article ne figure plus dans votre panier.');
+            $message = 'Cet article ne figure plus dans votre panier.';
+
+            return $request->expectsJson()
+                ? $this->drawerResponse($this->getUserCart()?->applyStorefrontPrices(), $message, 404)
+                : back()->with('error', $message);
         }
 
-        return back()->with('success', 'Article supprimé du panier.');
+        $message = 'Article supprimé du panier.';
+
+        return $request->expectsJson()
+            ? $this->drawerResponse($cart, $message)
+            : back()->with('success', $message);
+    }
+
+    private function drawerResponse(?Cart $cart, string $message, int $status = 200): JsonResponse
+    {
+        return response()->json([
+            'message' => $message,
+            'count' => $cart?->items->count() ?? 0,
+            'drawer' => view('user.layouts.panier', ['cart' => $cart])->render(),
+        ], $status);
     }
 
     public function addQuantity($id)

@@ -11,36 +11,88 @@ document.querySelectorAll('.store-drawer').forEach(dialog => {
 });
 
 const cartFeedback = document.querySelector('[data-quick-feedback]');
+const cartDrawer = document.getElementById('store-cart');
+const cartBody = cartDrawer.querySelector('[data-cart-body]');
+const drawerFeedback = cartDrawer.querySelector('[data-cart-feedback]');
 let cartFeedbackTimer;
 let cartRequests = Promise.resolve();
-document.querySelectorAll('[data-quick-cart]').forEach(form => {
-    form.addEventListener('submit', event => {
-        event.preventDefault();
-        const button = form.querySelector('button[type="submit"]');
-        if (button.disabled) return;
+let removingItem = false;
+
+cartDrawer.addEventListener('close', () => { drawerFeedback.textContent = ''; });
+
+function updateCartDrawer(result) {
+    const drawer = new DOMParser().parseFromString(result.drawer, 'text/html');
+    const updatedBody = drawer.querySelector('[data-cart-body]');
+    const active = document.activeElement;
+    const restoreFocus = cartDrawer.open && cartBody.contains(active);
+    const removeButtons = '[data-cart-remove] button[type="submit"]';
+    const activeIndex = restoreFocus ? [...cartBody.querySelectorAll(removeButtons)].indexOf(active) : -1;
+
+    cartBody.replaceChildren(...updatedBody.childNodes);
+    bindStoreImages(cartBody);
+    document.querySelector('.store-cart-trigger strong').textContent = result.count;
+
+    if (restoreFocus) {
+        const remainingButtons = cartBody.querySelectorAll(removeButtons);
+        const target = remainingButtons[Math.min(activeIndex, remainingButtons.length - 1)]
+            ?? cartBody.querySelector('.store-empty a') ?? cartDrawer.querySelector('[data-store-close]');
+        target.focus({ preventScroll: true });
+    }
+}
+
+function showCartFeedback(message, isError, removing) {
+    const insideDrawer = removing && cartDrawer.open;
+    const feedback = insideDrawer ? drawerFeedback : cartFeedback;
+    feedback.classList.toggle('is-error', isError);
+    feedback.textContent = message;
+
+    if (!insideDrawer) {
+        cartFeedback.hidden = false;
+        clearTimeout(cartFeedbackTimer);
+        cartFeedbackTimer = setTimeout(() => { cartFeedback.hidden = true; }, 4400);
+    }
+}
+
+document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!form.matches('[data-quick-cart], [data-cart-remove]')) return;
+    event.preventDefault();
+
+    const removing = form.hasAttribute('data-cart-remove');
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled || (removing && removingItem)) return;
+
+    const body = new FormData(form);
+    const fallback = removing ? 'Impossible de retirer cet article. Réessayez.' : 'Impossible d’ajouter ce produit.';
+    if (removing) {
+        removingItem = true;
+        drawerFeedback.textContent = '';
+        button.setAttribute('aria-disabled', 'true');
+    } else {
         button.disabled = true;
-        button.setAttribute('aria-busy', 'true');
-        cartRequests = cartRequests.then(async () => {
-            try {
-                const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.message || 'Impossible d’ajouter ce produit.');
-                document.querySelector('.store-cart-trigger strong').textContent = result.count;
-                const drawer = new DOMParser().parseFromString(result.drawer, 'text/html');
-                document.querySelector('#store-cart .store-drawer-content').replaceChildren(...drawer.querySelector('.store-drawer-content').childNodes);
-                cartFeedback.classList.remove('is-error');
-                cartFeedback.textContent = result.message;
-            } catch (failure) {
-                cartFeedback.classList.add('is-error');
-                cartFeedback.textContent = failure.message || 'Impossible d’ajouter ce produit.';
-            } finally {
+    }
+    button.setAttribute('aria-busy', 'true');
+
+    cartRequests = cartRequests.then(async () => {
+        try {
+            const response = await fetch(form.action, { method: form.method, body, headers: { Accept: 'application/json' } });
+            const result = await response.json();
+            const staleItem = removing && response.status === 404 && result.drawer;
+            if (response.ok || staleItem) updateCartDrawer(result);
+
+            const knownResponse = response.ok || staleItem || (!removing && response.status === 422);
+            showCartFeedback(knownResponse ? result.message || fallback : fallback, !response.ok, removing);
+        } catch {
+            showCartFeedback(fallback, true, removing);
+        } finally {
+            if (removing) {
+                removingItem = false;
+                button.removeAttribute('aria-disabled');
+            } else {
                 button.disabled = false;
-                button.removeAttribute('aria-busy');
-                cartFeedback.hidden = false;
-                clearTimeout(cartFeedbackTimer);
-                cartFeedbackTimer = setTimeout(() => { cartFeedback.hidden = true; }, 4400);
             }
-        });
+            button.removeAttribute('aria-busy');
+        }
     });
 });
 
@@ -51,10 +103,14 @@ function showStoreImagePlaceholder(image) {
     if (image.src !== imagePlaceholder.href) image.src = imagePlaceholder.href;
 }
 
-document.querySelectorAll('[data-store-image]').forEach(image => {
-    image.addEventListener('error', () => showStoreImagePlaceholder(image));
-    if (image.complete && image.naturalWidth === 0) showStoreImagePlaceholder(image);
-});
+function bindStoreImages(container) {
+    container.querySelectorAll('[data-store-image]').forEach(image => {
+        image.addEventListener('error', () => showStoreImagePlaceholder(image));
+        if (image.complete && image.naturalWidth === 0) showStoreImagePlaceholder(image);
+    });
+}
+
+bindStoreImages(document);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

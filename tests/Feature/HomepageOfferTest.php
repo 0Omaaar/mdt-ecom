@@ -152,9 +152,23 @@ class HomepageOfferTest extends TestCase
         $this->assertEquals(22.40, $cart->fresh()->total_price);
         $this->get(route('cart.index'))->assertOk()->assertSee('5.03 DH / unité')->assertSee('22.40 DH');
 
+        $regularItem = $cart->items()->where('product_id', $regularProduct->id)->firstOrFail();
+        $removed = $this->post(route('removeItemFromCart', $regularItem), ['_method' => 'DELETE'], ['Accept' => 'application/json']);
+        $removed->assertOk()->assertJsonPath('count', 1);
+        $this->assertStringContainsString('10.06 DH', $removed->json('drawer'));
+        $this->assertStringNotContainsString('Adaptateur', $removed->json('drawer'));
+
+        $this->postJson(route('addToCart', $regularProduct), ['quantity' => 1])->assertOk();
         $this->delete(route('removeItemFromCart', $cart->items()->where('product_id', $regularProduct->id)->firstOrFail()))
             ->assertRedirect()->assertSessionHas('success');
         $this->assertEquals(10.06, $cart->fresh()->total_price);
         $this->get(route('checkout.page'))->assertOk()->assertSee('name="cart_subtotal" value="10.06"', false);
+
+        $lastItem = $cart->items()->firstOrFail();
+        $this->deleteJson(route('removeItemFromCart', $lastItem))->assertOk()->assertJsonPath('count', 0)
+            ->assertJsonPath('drawer', fn (string $drawer) => str_contains($drawer, 'Votre panier est vide.'));
+        $this->assertDatabaseMissing('carts', ['id' => $cart->id]);
+
+        $this->deleteJson(route('removeItemFromCart', $lastItem))->assertNotFound()->assertJsonPath('count', 0);
     }
 }
