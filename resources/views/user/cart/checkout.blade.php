@@ -15,7 +15,9 @@
         @endguest
         @php
             $isCompany = old('client_type') === 'societe';
-            $freeShipping = $cart->total_price >= 2000;
+            $oldText = fn ($field) => is_string(old($field)) ? old($field) : '';
+            $freeShipping = $cart->total_price >= config('storefront.free_shipping_minimum');
+            $shippingFee = config('storefront.shipping_fee');
             $shippingMethod = old('shipping_method', $freeShipping ? 'gratuite' : null);
         @endphp
         <form class="store-checkout-layout" action="{{ route('order.create') }}" method="POST">
@@ -39,11 +41,13 @@
                     <div class="store-form-grid">
                         <label class="store-field">
                             <span>Raison sociale</span>
-                            <input type="text" name="company_name" id="company_name_input" autocomplete="organization" value="{{ old('company_name') }}" placeholder="Nom de la société" @if($isCompany) required @endif>
+                            <input type="text" name="company_name" id="company_name_input" autocomplete="organization" value="{{ $oldText('company_name') }}" placeholder="Nom de la société" @if($isCompany) required @endif>
+                            @error('company_name')<small class="store-field-error">{{ $message }}</small>@enderror
                         </label>
                         <label class="store-field">
                             <span>Identifiant commun de l’entreprise (ICE)</span>
-                            <input type="text" name="ice" id="ice_input" inputmode="numeric" placeholder="Ex. 001234567000089" value="{{ old('ice') }}" @if($isCompany) required @endif>
+                            <input type="text" name="ice" id="ice_input" inputmode="numeric" placeholder="Ex. 001234567000089" value="{{ $oldText('ice') }}" @if($isCompany) required @endif>
+                            @error('ice')<small class="store-field-error">{{ $message }}</small>@enderror
                         </label>
                     </div>
                 </div>
@@ -58,11 +62,15 @@
                     ] as $field => [$label, $type, $autocomplete])
                         <label class="store-field {{ $field === 'adresse' ? 'store-field-wide' : '' }}">
                             <span>{{ $label }}</span>
-                            <input type="{{ $type }}" name="{{ $field }}" autocomplete="{{ $autocomplete }}" value="{{ old($field) }}" required>
+                            <input type="{{ $type }}" name="{{ $field }}" autocomplete="{{ $autocomplete }}" value="{{ $oldText($field) }}" required>
                             @error($field)<small class="store-field-error">{{ $message }}</small>@enderror
                         </label>
                     @endforeach
-                    <label class="store-field store-field-wide"><span>Notes de commande <small>(facultatif)</small></span><textarea name="note" rows="3" placeholder="Ex. Instructions pour le livreur">{{ old('note') }}</textarea></label>
+                    <label class="store-field store-field-wide">
+                        <span>Notes de commande <small>(facultatif)</small></span>
+                        <textarea name="note" rows="3" placeholder="Ex. Instructions pour le livreur">{{ $oldText('note') }}</textarea>
+                        @error('note')<small class="store-field-error">{{ $message }}</small>@enderror
+                    </label>
                 </div>
             </section>
 
@@ -83,15 +91,17 @@
                     @if ($freeShipping)
                         <label class="store-radio-card" for="shipping_radio"><input id="shipping_radio" name="shipping_method" type="radio" value="gratuite" @checked($shippingMethod === 'gratuite') onchange="updateTotalPrice(0)"> Livraison gratuite</label>
                     @else
-                        <label class="store-radio-card" for="flatrate_radio"><input id="flatrate_radio" name="shipping_method" type="radio" value="transport" @checked($shippingMethod === 'transport') onchange="updateTotalPrice(50)"> Livraison <strong>50 DH</strong></label>
+                        <label class="store-radio-card" for="flatrate_radio"><input id="flatrate_radio" name="shipping_method" type="radio" value="transport" @checked($shippingMethod === 'transport') onchange="updateTotalPrice({{ $shippingFee }})"> Livraison <strong>{{ $shippingFee }} DH</strong></label>
                     @endif
                     <label class="store-radio-card" for="localpickup_radio"><input id="localpickup_radio" name="shipping_method" type="radio" value="local" @checked($shippingMethod === 'local') onchange="updateTotalPrice(0)"> Retrait en boutique</label>
+                    @error('shipping_method')<p class="store-field-error">{{ $message }}</p>@enderror
                 </fieldset>
                 <fieldset class="store-choice-fieldset">
                     <legend>Paiement</legend>
                     <label class="store-radio-card" for="cash_delivery"><input id="cash_delivery" name="payment_method" value="cod" type="radio" @checked(old('payment_method') === 'cod')> Paiement à la livraison</label>
+                    @error('payment_method')<p class="store-field-error">{{ $message }}</p>@enderror
                 </fieldset>
-                <div class="store-summary-row store-grand-total"><span>Total</span><strong id="total_price" aria-live="polite">{{ number_format($cart->total_price + ($shippingMethod === 'transport' ? 50 : 0), 2, '.', '') }} DH</strong></div>
+                <div class="store-summary-row store-grand-total"><span>Total</span><strong id="total_price" aria-live="polite">{{ number_format($cart->total_price + ($shippingMethod === 'transport' ? $shippingFee : 0), 2, '.', '') }} DH</strong></div>
                 <button type="submit" class="store-button">Commander <i class="far fa-arrow-right" aria-hidden="true"></i></button>
             </section>
         </form>

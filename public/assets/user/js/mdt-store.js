@@ -5,12 +5,42 @@ document.querySelectorAll('[data-store-dialog]').forEach(trigger => {
 });
 
 document.querySelectorAll('.store-drawer').forEach(dialog => {
-    dialog.querySelectorAll('[data-store-close]').forEach(control => {
-        control.addEventListener('click', () => dialog.close());
-    });
-
     dialog.addEventListener('click', event => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog || event.target.closest('[data-store-close]')) dialog.close();
+    });
+});
+
+const cartFeedback = document.querySelector('[data-quick-feedback]');
+let cartFeedbackTimer;
+let cartRequests = Promise.resolve();
+document.querySelectorAll('[data-quick-cart]').forEach(form => {
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        cartRequests = cartRequests.then(async () => {
+            try {
+                const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Impossible d’ajouter ce produit.');
+                document.querySelector('.store-cart-trigger strong').textContent = result.count;
+                const drawer = new DOMParser().parseFromString(result.drawer, 'text/html');
+                document.querySelector('#store-cart .store-drawer-content').replaceChildren(...drawer.querySelector('.store-drawer-content').childNodes);
+                cartFeedback.classList.remove('is-error');
+                cartFeedback.textContent = result.message;
+            } catch (failure) {
+                cartFeedback.classList.add('is-error');
+                cartFeedback.textContent = failure.message || 'Impossible d’ajouter ce produit.';
+            } finally {
+                button.disabled = false;
+                button.removeAttribute('aria-busy');
+                cartFeedback.hidden = false;
+                clearTimeout(cartFeedbackTimer);
+                cartFeedbackTimer = setTimeout(() => { cartFeedback.hidden = true; }, 4400);
+            }
+        });
     });
 });
 

@@ -119,7 +119,7 @@
             @if ($products->isNotEmpty())
                 <div class="store-product-grid store-product-grid-catalog" id="grid_layout">
                     @foreach ($products as $product)
-                        @include('user.layouts.product-card', ['itemProduct' => $product])
+                        @include('user.layouts.product-card', ['itemProduct' => $product, 'canAdd' => true])
                     @endforeach
                 </div>
                 {{ $products->appends(request()->except('page'))->links('user.layouts.pagination') }}

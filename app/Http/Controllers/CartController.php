@@ -30,51 +30,45 @@ class CartController extends Controller
         return view('user.cart.cart', compact('categories', 'cart', 'randomProducts'));
     }
 
-    public function addToCart(Request $request, $id){
+    public function addToCart(Request $request, $id)
+    {
+        $quantity = $request->validate(['quantity' => ['required', 'integer', 'min:1']])['quantity'];
+
         try {
-            $validatedData = $request->validate([
-                'quantity' => ['required', 'integer', 'min:1'],
-            ]);
-
-            $product = Product::find($id);
-
-            if (!$product) {
-                return redirect()->back()->with('error', 'Produit Introuvable.');
-            }
-
-            if ($product->quantity < $request->quantity) {
-                return redirect()->back()->with('error', 'Quantité du produit insuffisante !');
-            }
-
-
-                if(Auth::check()){
-                    $cart = Cart::firstOrCreate([
-                        'user_id' => Auth::user()->id
-                    ]);
-                }else{
-                    $cart = Cart::firstOrCreate([
-                        'session_id' => $this->session_id
-                    ]);
+            $cart = DB::transaction(function () use ($request, $id, $quantity) {
+                $product = Product::lockForUpdate()->findOrFail($id);
+                $owner = $request->user() ? ['user_id' => $request->user()->id] : ['session_id' => $request->session()->getId()];
+                $cart = Cart::firstOrCreate($owner);
+                $cart = Cart::lockForUpdate()->findOrFail($cart->id);
+                $item = CartItem::firstOrNew(['cart_id' => $cart->id, 'product_id' => $product->id]);
+                $requestedQuantity = (int) $item->quantity + $quantity;
+                if ($product->stock_status !== 'instock' || $requestedQuantity > $product->quantity) {
+                    throw new \DomainException('La quantité disponible est insuffisante.');
                 }
 
-                $cartItem = CartItem::updateOrCreate(
-                    ['cart_id' => $cart->id, 'product_id' => $product->id],
-                    ['price' => $product->price]
-                );
+                $item->fill(['price' => $product->price, 'quantity' => $requestedQuantity])->save();
+                $cart->update(['total_price' => $cart->items()->sum(DB::raw('quantity * price'))]);
 
-                $cartItem->quantity += $request->quantity;
-                $cartItem->save();
-
-                $newPrice = $product->price * $request->quantity;
-
-                $cart->total_price += $newPrice;
-                $cart->save();
-
-                return redirect()->back()->with('success', 'Produit ajouté au panier.');
-
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Une erreur s\'est produite : ' . $e->getMessage());
+                return $cart;
+            });
+        } catch (\DomainException $exception) {
+            return $request->expectsJson()
+                ? response()->json(['message' => $exception->getMessage()], 422)
+                : back()->with('error', $exception->getMessage());
         }
+
+        $message = 'Produit ajouté au panier.';
+        if ($request->expectsJson()) {
+            $cart->load('items.product');
+
+            return response()->json([
+                'message' => $message,
+                'count' => $cart->items->count(),
+                'drawer' => view('user.layouts.panier', ['cart' => $cart])->render(),
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function removeItemFromCart($id){

@@ -40,10 +40,37 @@
             </div>
         </section>
         <div>
+            <section class="card" aria-labelledby="admin-order-delivery">
+                <div class="card-header"><h2 class="card-title" id="admin-order-delivery">Suivi de la commande</h2></div>
+                <div class="card-body">
+                    @include('user.orders.progress', ['order' => $order])
+                    @php
+                        $nextStage = $order->nextDeliveryStage();
+                    @endphp
+                    @if ($nextStage)
+                        <form class="mt-2" method="POST" action="{{ route('admin.orders.delivery', $order) }}">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="stage" value="{{ $nextStage }}">
+                            <button class="btn btn-primary" type="submit"><i class="ft-check" aria-hidden="true"></i> {{ match ($nextStage) {
+                                'prepared' => 'Confirmer la préparation',
+                                'shipping' => 'Confirmer l’expédition',
+                                'delivered' => $order->shipping_method === 'local' ? 'Confirmer le retrait' : 'Confirmer la livraison',
+                            } }}</button>
+                        </form>
+                    @elseif ($order->status === 'en attente')
+                        <form class="mt-2" method="POST" action="{{ route('admin.orders.validate', $order) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button class="btn btn-primary" type="submit"><i class="ft-check" aria-hidden="true"></i> Valider la commande</button>
+                        </form>
+                    @endif
+                </div>
+            </section>
             <section class="card mb-2" aria-labelledby="admin-order-state">
                 <div class="card-header"><h2 class="card-title" id="admin-order-state">Récapitulatif</h2></div>
                 <dl class="card-body admin-order-details mb-0">
-                    <div><dt>Statut</dt><dd>{{ $order->status }}</dd></div>
+                    <div><dt>Statut</dt><dd>{{ $order->deliveryLabel() }}</dd></div>
                     <div><dt>Statut du paiement</dt><dd>{{ $order->payment_status }}</dd></div>
                     <div><dt>Mode de paiement</dt><dd>{{ $order->payment_method === 'cod' ? 'À la livraison' : ($order->payment_method ?: '—') }}</dd></div>
                     <div><dt>Livraison</dt><dd>{{ $order->shipping_method }}</dd></div>

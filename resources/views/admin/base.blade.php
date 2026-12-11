@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('assets/admin/css/components.css') }}">
     @yield('head')
     <link rel="stylesheet" href="{{ asset('assets/admin/css/mdt-workspace.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/mdt-account.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="mdt-admin">
@@ -24,43 +25,7 @@
         </div>
         <div class="admin-topbar-actions">
             <a class="admin-topbar-button admin-store-link" href="{{ route('home') }}" target="_blank" rel="noopener" aria-label="Ouvrir la boutique dans un nouvel onglet"><i class="ft-external-link" aria-hidden="true"></i><span>Voir la boutique</span></a>
-            @php
-                $notifications = \App\Models\Notification::latest()->take(5)->get();
-            @endphp
-            <div class="dropdown">
-                <button type="button" class="admin-topbar-button" id="admin-notifications" data-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
-                    <i class="ft-bell" aria-hidden="true"></i>
-                    <span class="admin-notification-count" data-admin-notification-count>{{ $notifications->count() }}</span>
-                </button>
-                <div class="dropdown-menu dropdown-menu-right admin-notifications" aria-labelledby="admin-notifications">
-                    <h2>Notifications</h2>
-                    <div id="admin-notification-list">
-                        @forelse ($notifications as $notification)
-                            @php
-                                $notificationUrl = match ($notification->subject) {
-                                    'new-order' => route('admin.orders.show', $notification->subject_id),
-                                    'new-contact' => route('admin.contact.index'),
-                                    'new-product', 'update-product' => route('admin.products.show', $notification->subject_id),
-                                    default => null
-                                };
-                            @endphp
-                            <div class="admin-notification">
-                                <i class="{{ match ($notification->subject) { 'new-order' => 'ft-shopping-bag', 'new-contact' => 'ft-mail', 'new-product', 'update-product' => 'ft-box', default => 'ft-bell' } }}" aria-hidden="true"></i>
-                                <div>
-                                    @if ($notificationUrl)
-                                        <a href="{{ $notificationUrl }}">{{ $notification->content }}</a>
-                                    @else
-                                        <span>{{ $notification->content }}</span>
-                                    @endif
-                                    <small>{{ $notification->created_at->diffForHumans() }}</small>
-                                </div>
-                            </div>
-                        @empty
-                            <p class="admin-notification-empty">Aucune notification récente.</p>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
+            @include('shared.activity', ['activityPrefix' => 'admin.activity'])
             <div class="dropdown">
                 <button type="button" class="admin-topbar-button admin-profile" id="admin-profile" data-toggle="dropdown" aria-expanded="false" aria-label="Compte administrateur">
                     <span class="admin-initial" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()?->name ?? 'MDT', 0, 2)) }}</span>
@@ -92,38 +57,6 @@
     <script src="{{ asset('assets/admin/vendors/js/vendors.min.js') }}"></script>
     @yield('script')
     <script src="{{ asset('assets/admin/js/mdt-workspace.js') }}"></script>
-    <script src="https://js.pusher.com/8.2.0/pusher.min.js" defer></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (!window.Pusher) return;
-
-            Pusher.logToConsole = false;
-            const pusher = new Pusher('2e4b553e44bb6711d59a', { cluster: 'eu' });
-            const routeToOrder = @json(route('admin.orders.show', ':id'));
-            const list = document.getElementById('admin-notification-list');
-            const badge = document.querySelector('[data-admin-notification-count]');
-
-            pusher.subscribe('neworder-channel').bind('new-order', data => {
-                const notification = document.createElement('div');
-                const icon = document.createElement('i');
-                const content = document.createElement('div');
-                const link = document.createElement('a');
-                const time = document.createElement('small');
-
-                notification.className = 'admin-notification';
-                icon.className = 'ft-shopping-bag';
-                icon.setAttribute('aria-hidden', 'true');
-                link.href = routeToOrder.replace(':id', encodeURIComponent(data.orderId));
-                link.textContent = 'Nouvelle commande';
-                time.textContent = new Date().toLocaleTimeString('fr-MA');
-                content.append(link, time);
-                notification.append(icon, content);
-
-                list.querySelector('.admin-notification-empty')?.remove();
-                list.prepend(notification);
-                badge.textContent = (Number(badge.textContent) || 0) + 1;
-            });
-        });
-    </script>
+    <script src="{{ asset('assets/mdt-activity.js') }}" defer></script>
 </body>
 </html>

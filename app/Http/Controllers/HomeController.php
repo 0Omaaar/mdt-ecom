@@ -209,7 +209,7 @@ class HomeController extends Controller
     public function orders()
     {
         $user_id = Auth::user()->id;
-        $orders = Order::where('user_id', $user_id)->latest()->get();
+        $orders = Order::where('user_id', $user_id)->with('items.product')->latest()->get();
         $randomProducts = Product::inRandomOrder()->take(6)->get();
 
 

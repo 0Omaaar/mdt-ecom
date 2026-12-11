@@ -112,7 +112,7 @@
             @if ($dayDeals->isNotEmpty())
                 <div class="store-product-grid">
                     @foreach ($dayDeals as $product)
-                        @include('user.layouts.product-card', ['itemProduct' => $product])
+                        @include('user.layouts.product-card', ['itemProduct' => $product, 'canAdd' => true])
                     @endforeach
                 </div>
             @else

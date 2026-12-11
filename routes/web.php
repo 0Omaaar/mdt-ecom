@@ -141,12 +141,13 @@ Route::post('/admin/subCategories/bulk-delete', [SubCategoryController::class, '
 //admin orders
 Route::get('/admin/orders/index', [OrderController::class, 'getOrders'])->middleware('auth', 'isAdmin')->name('admin.orders.index');
 Route::get('/admin/order/show/{id}', [OrderController::class, 'showOrder'])->middleware('auth', 'isAdmin')->name('admin.orders.show');
-Route::get('/admin/order/validate/{id}', [OrderController::class, 'validate'])->middleware('auth', 'isAdmin')->name('admin.orders.validate');
-Route::get('/admin/order/cancel/{id}', [OrderController::class, 'cancel'])->middleware('auth', 'isAdmin')->name('admin.orders.cancel');
+Route::patch('/admin/order/validate/{id}', [OrderController::class, 'validate'])->middleware('auth', 'isAdmin')->name('admin.orders.validate');
+Route::patch('/admin/order/cancel/{id}', [OrderController::class, 'cancel'])->middleware('auth', 'isAdmin')->name('admin.orders.cancel');
+Route::patch('/admin/order/{order}/delivery', [OrderController::class, 'updateDelivery'])->middleware('auth', 'isAdmin')->name('admin.orders.delivery');
 Route::delete('/admin/order/delete/{id}', [OrderController::class, 'delete'])->middleware('auth', 'isAdmin')->name('admin.orders.delete');
-Route::get('/admin/order/payments/cancel/{id}', [OrderController::class, 'cancelPayment'])->middleware('auth', 'isAdmin')->name('admin.payments.cancel');
-Route::get('/admin/order/payments/validate/{id}', [OrderController::class, 'validatePayment'])->middleware('auth', 'isAdmin')->name('admin.payments.validate');
-Route::get('/admin/order/payments/rembourser/{id}', [OrderController::class, 'rembourser'])->middleware('auth', 'isAdmin')->name('admin.payments.rembourser');
+Route::patch('/admin/order/payments/cancel/{id}', [OrderController::class, 'cancelPayment'])->middleware('auth', 'isAdmin')->name('admin.payments.cancel');
+Route::patch('/admin/order/payments/validate/{id}', [OrderController::class, 'validatePayment'])->middleware('auth', 'isAdmin')->name('admin.payments.validate');
+Route::patch('/admin/order/payments/rembourser/{id}', [OrderController::class, 'rembourser'])->middleware('auth', 'isAdmin')->name('admin.payments.rembourser');
 
 
 //files upload
@@ -200,6 +201,31 @@ Route::get('/order-completed', [CheckoutController::class, 'orderCompleted'])->n
 
 //get user orders page
 Route::get('/my-orders', [HomeController::class, 'orders'])->middleware('auth')->name('my-orders');
+Route::get('/orders/{id}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->whereNumber('id')->name('orders.invoice');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/account/activity', [\App\Http\Controllers\ActivityController::class, 'index'])->name('activity.index');
+    Route::patch('/account/activity/read', [\App\Http\Controllers\ActivityController::class, 'read'])->name('activity.read');
+    Route::get('/assistance/fichier/{message}', [\App\Http\Controllers\SupportController::class, 'attachment'])->name('support.attachment');
+    Route::post('/assistance', [\App\Http\Controllers\SupportController::class, 'store'])->name('support.store');
+});
+
+Route::middleware(['auth', 'isAdmin'])->group(function () {
+    Route::get('/admin/activity', [\App\Http\Controllers\ActivityController::class, 'index'])->name('admin.activity.index');
+    Route::patch('/admin/activity/read', [\App\Http\Controllers\ActivityController::class, 'read'])->name('admin.activity.read');
+    Route::patch('/admin/assistance/{thread}/resolve', [\App\Http\Controllers\SupportController::class, 'resolve'])->name('admin.support.resolve');
+});
+
+foreach (['support' => ['assistance', ['auth']], 'admin.support' => ['admin/assistance', ['auth', 'isAdmin']]] as $routePrefix => [$path, $middleware]) {
+    Route::prefix($path)->middleware($middleware)->name($routePrefix . '.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\SupportController::class, 'index'])->name('index');
+        Route::get('/{thread}', [\App\Http\Controllers\SupportController::class, 'index'])->whereNumber('thread')->name('show');
+        Route::get('/{thread}/updates', [\App\Http\Controllers\SupportController::class, 'updates'])->name('updates');
+        Route::post('/{thread}/messages', [\App\Http\Controllers\SupportController::class, 'send'])->name('send');
+        Route::patch('/{thread}/read', [\App\Http\Controllers\SupportController::class, 'read'])->name('read');
+        Route::post('/{thread}/typing', [\App\Http\Controllers\SupportController::class, 'typing'])->middleware('throttle:30,1')->name('typing');
+    });
+}
 
 //orders
 Route::post('/create/order', [OrderController::class, 'createOrder'])->name('order.create');

@@ -5,6 +5,7 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
 
     <!-- SEO Meta Tags -->
@@ -43,6 +44,7 @@
     @yield('style')
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-store.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/user/css/mdt-journey.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/mdt-account.css') }}">
 </head>
 
 <body class="mdt-store">
@@ -78,6 +80,9 @@
                 <a class="store-icon store-account" href="{{ auth()->check() ? route('my-orders') : route('login') }}" aria-label="{{ auth()->check() ? 'Mes commandes' : 'Se connecter' }}">
                     <i class="far fa-user" aria-hidden="true"></i><span>{{ auth()->check() ? 'Mes commandes' : 'Mon compte' }}</span>
                 </a>
+                @auth
+                    @include('shared.activity', ['activityPrefix' => 'activity'])
+                @endauth
                 <button class="store-icon store-cart-trigger" type="button" data-store-dialog="store-cart" aria-label="Ouvrir le panier">
                     <i class="far fa-shopping-bag" aria-hidden="true"></i><span>Panier</span><strong>{{ ($cart ?? null)?->items->count() ?? 0 }}</strong>
                 </button>
@@ -90,6 +95,9 @@
                 <a href="{{ route('home') }}#selection_section" data-nav-section="selection_section"><i class="far fa-bookmark" aria-hidden="true"></i> Notre sélection</a>
                 <a href="{{ route('contact') }}" @if(request()->routeIs('contact')) aria-current="page" @endif><i class="far fa-comments" aria-hidden="true"></i> Contact</a>
                 @auth
+                    <a href="{{ route('support.index') }}" class="store-nav-support" @if(request()->routeIs('support.*')) aria-current="page" @endif>
+                        <i class="far fa-headset" aria-hidden="true"></i> Assistance
+                    </a>
                     <a class="store-signout" href="{{ route('signout') }}"><i class="far fa-sign-out" aria-hidden="true"></i> Déconnexion</a>
                 @endauth
             </div>
@@ -98,6 +106,7 @@
 
     @include('user.layouts.mobile_sideBar')
     @include('user.layouts.panier', ['cart' => $cart ?? null])
+    <div class="store-quick-feedback" role="status" data-quick-feedback hidden></div>
 
     <div id="store-content" tabindex="-1">
         @include('user.layouts.alert')
@@ -166,6 +175,9 @@
     <script src="{{ asset('assets/user/js/slick.min.js') }}"></script>
     <script src="{{ asset('assets/user/js/jquery-ui.js') }}"></script>
     <script src="{{ asset('assets/user/js/mdt-store.js') }}"></script>
+    @auth
+        <script src="{{ asset('assets/mdt-activity.js') }}" defer></script>
+    @endauth
     @yield('script')
 
     <script>

@@ -41,7 +41,7 @@
                             };
                             $actions = [
                                 [$order->status !== 'validée', 'Valider la commande', 'ft-check-circle', 'admin.orders.validate', 'Les quantités commandées seront déduites du stock.'],
-                                [$order->status !== 'annulée', 'Annuler la commande', 'ft-x-circle', 'admin.orders.cancel', 'Les quantités commandées seront réintégrées au stock.'],
+                                [$order->status !== 'annulée' && !$order->delivered_at, 'Annuler la commande', 'ft-x-circle', 'admin.orders.cancel', 'La commande sera annulée. Si elle était validée, les quantités seront réintégrées au stock.'],
                                 [$order->payment_status !== 'payé', 'Valider le paiement', 'ft-credit-card', 'admin.payments.validate', 'Le paiement sera marqué comme reçu.'],
                                 [$order->payment_status !== 'non payé', 'Annuler le paiement', 'ft-slash', 'admin.payments.cancel', 'Le paiement sera marqué comme non payé.'],
                                 [$order->payment_status !== 'remboursé', 'Marquer comme remboursé', 'ft-corner-up-left', 'admin.payments.rembourser', 'Le statut du paiement passera à « remboursé ».'],
@@ -54,7 +54,7 @@
                                     <span><strong>#{{ $order->id }} · {{ $name }}</strong><small class="admin-table-meta">{{ $order->created_at?->format('d/m/Y H:i') }}</small></span>
                                 </a>
                             </th>
-                            <td class="mdt-record-stock" data-mobile-label="Statut"><span class="admin-status admin-status-{{ $state }}">{{ $order->status }}</span></td>
+                            <td class="mdt-record-stock" data-mobile-label="Statut"><span class="admin-status admin-status-{{ $state }}">{{ $order->deliveryLabel() }}</span></td>
                             <td class="mdt-order-payment" data-mobile-label="Paiement">{{ $order->payment_status ?? '—' }}</td>
                             <td class="mdt-record-context" data-mobile-label="Livraison">{{ match ($order->shipping_method) {'local' => 'Retrait', 'transport' => 'Livraison', 'gratuite' => 'Livraison gratuite', default => $order->shipping_method ?? '—'} }}</td>
                             <td class="mdt-record-price" data-mobile-label="Total" data-order="{{ $order->total_price }}">
@@ -99,7 +99,9 @@
 
     <div class="modal fade mdt-entity-modal" id="order-action" tabindex="-1" role="dialog" aria-labelledby="order-action-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
+            <form class="modal-content" method="POST" data-order-confirm>
+                @csrf
+                @method('PATCH')
                 <header class="modal-header">
                     <h2 class="modal-title" id="order-action-title">Mettre à jour la commande</h2>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
@@ -107,9 +109,9 @@
                 <div class="modal-body"><strong data-order-reference></strong><p class="mt-1 mb-0" data-order-detail></p></div>
                 <footer class="modal-footer">
                     <button type="button" class="btn btn-outline-primary" data-dismiss="modal">Annuler</button>
-                    <a class="btn btn-primary" data-order-confirm>Confirmer</a>
+                    <button type="submit" class="btn btn-primary">Confirmer</button>
                 </footer>
-            </div>
+            </form>
         </div>
     </div>
 @endsection
@@ -125,7 +127,7 @@
             this.querySelector('.modal-title').textContent = action.label;
             this.querySelector('[data-order-reference]').textContent = 'Commande #' + action.order;
             this.querySelector('[data-order-detail]').textContent = action.detail;
-            this.querySelector('[data-order-confirm]').href = action.url;
+            this.querySelector('[data-order-confirm]').action = action.url;
         });
     </script>
 @endsection

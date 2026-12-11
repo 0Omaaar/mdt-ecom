@@ -6,6 +6,7 @@ use App\Events\NewOrder;
 use App\Mail\NotificationMail;
 use App\Mail\NewOrderAdminMail;
 use App\Models\Cart;
+use App\Models\CustomerNotification;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -27,24 +28,41 @@ class OrderController extends Controller
     }
 
     public function createOrder(Request $request){
+        $request->validate([
+            'prenom' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+            'adresse' => 'required|string|max:2000',
+            'ville' => 'required|string|max:255',
+            'phone' => 'required|string|max:30',
+            'email' => 'required|email|max:255',
+            'client_type' => 'nullable|in:particulier,societe',
+            'company_name' => 'nullable|required_if:client_type,societe|string|max:255',
+            'ice' => 'nullable|required_if:client_type,societe|string|max:50',
+            'cin' => 'nullable|string|max:255',
+            'note' => 'nullable|string|max:2000',
+            'shipping_method' => 'required|in:local,transport,gratuite',
+            'payment_method' => 'required|in:cod',
+        ]);
+
         try{
             DB::beginTransaction();
-            $count = 0;
 
 
             $cart = $this->getUserCart();
-            if($cart){
+            $cart = $cart ? Cart::lockForUpdate()->find($cart->id) : null;
+            if ($cart && $cart->items()->exists()) {
+                if ($request->shipping_method === 'gratuite' && $cart->total_price < config('storefront.free_shipping_minimum')) {
+                    DB::rollBack();
+                    return back()->withInput()->withErrors(['shipping_method' => 'Ce panier n’est pas éligible à la livraison gratuite.']);
+                }
+                $shippingCost = $request->shipping_method === 'transport' ? config('storefront.shipping_fee') : 0;
                 $order = new Order();
                 if(Auth::check()){
                     $order->user_id = Auth::user()->id;
                 }else{
-                    $order->session_id = $this->session_id;
+                    $order->session_id = $request->session()->getId();
                 }
-                if($request->shipping_method == 'transport'){
-                    $order->total_price = $cart->total_price + 50;
-                }else{
-                    $order->total_price = $cart->total_price;
-                }
+                $order->total_price = $cart->total_price + $shippingCost;
                 $order->shipping_method = $request->shipping_method;
                 $order->payment_method = $request->payment_method;
                 $order->client_type = $request->input('client_type', 'particulier');
@@ -57,9 +75,7 @@ class OrderController extends Controller
                 $order->cin = $request->input('cin');
                 $order->phone = $request->phone;
                 $order->email = $request->email;
-                if($request->shipping_method == 'transport'){
-                    $order->shipping_cost = 50;
-                }
+                $order->shipping_cost = $shippingCost;
                 $order->note = $request->note;
 
                 $order->save();
@@ -72,9 +88,8 @@ class OrderController extends Controller
                 $notification->subject_id = $order->id;
                 $notification->save();
 
-                event(new NewOrder($order->id));
-
-                //order items
+                // Preserve the purchased lines for the invoice even if the catalog changes.
+                $invoiceItems = [];
                 if($cart->items()->count() > 0){
                     foreach($cart->items as $item){
                         $orderItem = new OrderItem();
@@ -85,19 +100,22 @@ class OrderController extends Controller
 
                         $orderItem->save();
 
-                        $count++;
+                        $invoiceItems[] = ['name' => $item->product?->name ?? ('Produit #' . $item->product_id), 'quantity' => $item->quantity, 'price' => (string) $item->price];
                     }
                 }
 
+                $order->update(['invoice_items' => $invoiceItems]);
                 $cart->delete();
 
                 //ask if i need to change product quantity here or when the order is validated by admin
 
             }else{
-                return redirect()->back()->with('error', 'Une erreur s\'est produite: Panier introuvable');
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Votre panier est vide.');
             }
 
             DB::commit();
+            rescue(fn () => event(new NewOrder($order->id)));
 
             //send mail notification to admin
             try {
@@ -113,10 +131,12 @@ class OrderController extends Controller
                 Log::error('Erreur d\'envoi de l\'email de notification de commande : ' . $mailEx->getMessage());
             }
 
+            $request->session()->put('completed_order_id', $order->id);
             return redirect()->route('order.completed');
         }catch(\Exception $e){
             DB::rollBack();
-            return redirect()->back()->with('error', 'Une erreur s\'est produite : ' . $e->getMessage());
+            report($e);
+            return redirect()->back()->withInput()->with('error', 'Impossible d’enregistrer la commande. Réessayez dans un instant.');
         }
     }
 
@@ -148,67 +168,78 @@ class OrderController extends Controller
         return view('admin.orders.all-orders.show', compact('order'));
     }
 
-    public function validate($id){
-        try{
-            DB::beginTransaction();
-            $order = Order::findOrFail($id);
-            if($order->status != 'validée'){
-                $order->status = 'validée';
-                $order->save();
-
-                foreach($order->items as $item){
-                    $product = Product::findOrFail($item->product_id);
-
-                    if ($product->quantity < $item->quantity) {
-                        DB::rollBack();
-                        return redirect()->back()->with('error', 'Quantité insuffisante pour le produit : ' . $product->name);
-                    }
-
-                    $product->quantity -= $item->quantity;
-                    $product->save();
+    public function validate($id)
+    {
+        try {
+            DB::transaction(function () use ($id) {
+                $order = Order::lockForUpdate()->findOrFail($id);
+                if ($order->status === 'validée') {
+                    throw new \DomainException('Cette commande est déjà validée.');
                 }
+                foreach ($order->items()->orderBy('product_id')->get() as $item) {
+                    $product = Product::lockForUpdate()->findOrFail($item->product_id);
+                    if ($product->quantity < $item->quantity) {
+                        throw new \DomainException('Quantité insuffisante pour ' . $product->name . '.');
+                    }
+                    $product->decrement('quantity', $item->quantity);
+                }
+                $order->update(['status' => 'validée', 'prepared_at' => null, 'shipped_at' => null, 'delivered_at' => null]);
+                CustomerNotification::orderChanged($order);
+            });
 
-            DB::commit();
-            return redirect()->back()->with('success', 'Commande marquée Validée !');
-
-            }
-
-            return redirect()->back()->with('error', 'Commande Déjà Validée !');
-        }catch(\Exception $e){
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Une erreur s\'est produite : ' . $e->getMessage());
+            return back()->with('success', 'Commande validée. La préparation peut commencer.');
+        } catch (\DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
         }
     }
 
     public function cancel($id)
     {
         try {
-            DB::beginTransaction();
+            DB::transaction(function () use ($id) {
+                $order = Order::lockForUpdate()->findOrFail($id);
+                if ($order->status === 'annulée' || $order->delivered_at) {
+                    throw new \DomainException('Cette commande ne peut plus être annulée.');
+                }
+                if ($order->status === 'validée') {
+                    foreach ($order->items()->orderBy('product_id')->get() as $item) {
+                        Product::whereKey($item->product_id)->increment('quantity', $item->quantity);
+                    }
+                }
+                $order->update(['status' => 'annulée']);
+                CustomerNotification::orderChanged($order);
+            });
 
-            $order = Order::findOrFail($id);
-
-            if ($order->status == 'annulée') {
-                return redirect()->back()->with('error', 'Commande déjà annulée !');
-            }
-
-            $order->status = 'annulée';
-            $order->save();
-
-            foreach ($order->items as $item) {
-                $product = Product::findOrFail($item->product_id);
-                $product->quantity += $item->quantity;
-                $product->save();
-            }
-
-            DB::commit();
-            return redirect()->back()->with('success', 'Commande marquée comme annulée et les quantités de produits ont été restaurées !');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Une erreur s\'est produite : ' . $e->getMessage());
+            return back()->with('success', 'Commande annulée.');
+        } catch (\DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
         }
     }
 
+    public function updateDelivery(Request $request, Order $order)
+    {
+        $stage = $request->validate(['stage' => 'required|in:prepared,shipping,delivered'])['stage'];
+        $updated = DB::transaction(function () use ($order, $stage) {
+            $current = Order::lockForUpdate()->findOrFail($order->id);
+            if ($current->nextDeliveryStage() !== $stage) {
+                return false;
+            }
+
+            $column = match ($stage) {
+                'prepared' => 'prepared_at',
+                'shipping' => 'shipped_at',
+                'delivered' => 'delivered_at',
+            };
+            $current->update([$column => now()]);
+            CustomerNotification::orderChanged($current);
+
+            return true;
+        });
+
+        return $updated
+            ? back()->with('success', 'Suivi de la commande mis à jour.')
+            : back()->with('error', 'L’étape a changé. Vérifiez le suivi actuel.');
+    }
 
     public function delete($id){
         try{

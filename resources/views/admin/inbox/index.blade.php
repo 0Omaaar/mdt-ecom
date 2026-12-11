@@ -14,7 +14,11 @@
         }
         $pendingCount = $messages->filter(fn ($message) => $message->status !== 'Traité')->count();
     @endphp
-    @include('admin.workspace-heading', ['title' => $title, 'description' => $description])
+    @include('admin.workspace-heading', [
+        'title' => $title,
+        'description' => $description,
+        'action' => $reviewsInbox ? null : ['label' => 'Assistance client', 'icon' => 'ft-message-circle', 'url' => route('admin.support.index')],
+    ])
 
     <section class="card mdt-record-panel" aria-labelledby="inbox-title">
         <header class="card-header mdt-table-heading">

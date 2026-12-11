@@ -13,6 +13,7 @@
             <a href="{{ route('cart.index') }}">Mon panier</a>
             @auth
                 <a href="{{ route('my-orders') }}">Mes commandes</a>
+                <a href="{{ route('support.index') }}">Assistance</a>
                 <a href="{{ route('signout') }}">Déconnexion · {{ auth()->user()->name }}</a>
             @else
                 <a href="{{ route('login') }}">Se connecter</a>

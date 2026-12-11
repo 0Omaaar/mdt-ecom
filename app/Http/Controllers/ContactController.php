@@ -53,68 +53,63 @@ class ContactController extends Controller
 
     public function store(Request $request)
     {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string|max:1000',
+            'g-recaptcha-response' => 'required|string|max:4096',
+        ], [
+            'required' => 'Ce champ est obligatoire.',
+            'email.email' => 'Saisissez une adresse e-mail valide.',
+            'max' => 'Ce texte est trop long.',
+            'g-recaptcha-response.required' => 'Complétez la vérification de sécurité.',
+        ]);
+        $formInput = $request->only('name', 'email', 'subject', 'message');
+
         try {
-            DB::beginTransaction();
-
-            $recaptchaResponse = $request->input('g-recaptcha-response');
-            if (is_null($recaptchaResponse)) {
-                return redirect()->back()->with('error', 'Please complete the reCAPTCHA.');
-            }
-
-            $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            $verification = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
                 'secret' => config('services.recaptcha.secret'),
-                'response' => $recaptchaResponse,
+                'response' => $data['g-recaptcha-response'],
                 'remoteip' => $request->ip(),
             ]);
-
-            $result = $response->json();
-            if (!$result['success']) {
-                return back()->with('error', 'reCAPTCHA validation failed.');
-            }
-
-
-            $request->validate([
-                'name' => 'string|max:255',
-                'email' => 'email',
-                'subject' => 'string|max:255',
-                'message' => 'string|max:1000',
-            ]);
-
-            $contact = new \App\Models\ContactSubmission();
-            $contact->name = $request->name;
-            $contact->email = $request->email;
-            $contact->subject = $request->subject;
-            $contact->message = $request->message;
-            $contact->ip_address = $request->ip();
-            $contact->submitted_from_page = substr($request->headers->get('referer'), 0, 255);
-            $contact->save();
-
-            $notification = new Notification();
-            $notification->subject = 'new-contact';
-            $notification->content = 'Nouveau Message, Veuillez vérifier la barre de Notifications !';
-            $notification->subject_id = $contact->id;
-            $notification->save();
-
-            event(new NewOrder($contact->id));
-
-            DB::commit();
-
-            try {
-                $adminEmail = config('mail.from.address', 'admin@mobidigitech.com');
-                if (!empty($adminEmail)) {
-                    Mail::to($adminEmail)->send(new NotificationMail('notification-contact', $request->email, 'Nouveau Message de ' . $request->name));
-                }
-            } catch (\Exception $mailEx) {
-                report($mailEx);
-            }
-
-            return redirect()->back()->with('success', 'Votre Message est envoyé avec succès, merci !');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()->with('error', 'Une erreur est survenue lors d\'ajout de votre Message !');
+            $verified = $verification->successful() && $verification->json('success') === true;
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            $verified = false;
         }
-    }
+        if (!$verified) {
+            return back()->withInput($formInput)->withErrors([
+                'g-recaptcha-response' => 'La vérification a échoué. Réessayez pour envoyer votre message.',
+            ]);
+        }
 
+        try {
+            $contact = DB::transaction(function () use ($request, $formInput) {
+                $contact = \App\Models\ContactSubmission::create($formInput + [
+                    'ip_address' => $request->ip(),
+                    'submitted_from_page' => mb_substr($request->headers->get('referer', ''), 0, 255),
+                ]);
+                Notification::create([
+                    'subject' => 'new-contact',
+                    'content' => 'Nouveau message reçu depuis le formulaire de contact.',
+                    'subject_id' => $contact->id,
+                ]);
+
+                return $contact;
+            });
+        } catch (\Exception $exception) {
+            report($exception);
+            return back()->withInput($formInput)->with('error', 'Impossible d’enregistrer votre message. Réessayez dans un instant.');
+        }
+
+        rescue(fn () => event(new NewOrder($contact->id)));
+        $adminEmail = config('mail.from.address', 'admin@mobidigitech.com');
+        if ($adminEmail) {
+            rescue(fn () => Mail::to($adminEmail)->send(new NotificationMail('notification-contact', $contact->email, 'Nouveau message de ' . $contact->name)));
+        }
+
+        return back()->with('success', 'Votre message a bien été envoyé.');
+    }
 
     // admin functions
 

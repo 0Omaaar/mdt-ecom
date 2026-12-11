@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,13 +28,20 @@ class CheckoutController extends Controller
         return view('user.cart.checkout', compact('cart', 'categories', 'randomProducts'));
     }
 
-    public function orderCompleted(){
+    public function orderCompleted(Request $request){
         $cart = $this->getUserCart();
         $categories = Category::all();
         $randomProducts = Product::inRandomOrder()->take(6)->get();
 
 
-        return view('user.cart.orderCompleted', compact('cart', 'categories', 'randomProducts'));
+        $query = Order::forCustomer($request);
+        $orderId = $request->session()->get('completed_order_id');
+        $order = $orderId
+            ? (clone $query)->find($orderId)
+            : (clone $query)->whereDate('created_at', today())->latest('id')->first();
+        $orderExists = $order !== null;
+
+        return view('user.cart.orderCompleted', compact('cart', 'categories', 'randomProducts', 'order', 'orderExists'));
     }
 
 
