@@ -120,51 +120,7 @@
         </a>
     @endif
 
-    <footer class="store-footer">
-        <div class="store-width store-footer-grid">
-            <div>
-                <a class="store-wordmark" href="{{ route('home') }}">@include('user.layouts.brand-logo')</a>
-                <p>Informatique, accessoires et services à Témara.</p>
-                <a href="tel:{{ config('storefront.phone_international') }}">{{ config('storefront.phone') }}</a>
-                <div class="store-social">
-                    <a href="https://www.facebook.com/mobidigitech" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
-                    <a href="https://www.instagram.com/mobidigitech" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-                </div>
-            </div>
-            <div>
-                <h2>Catalogue</h2>
-                <ul>
-                    @foreach ($categories ?? [] as $category)
-                        <li><a href="{{ route('products', ['category' => $category->id]) }}">{{ $category->name }}</a></li>
-                    @endforeach
-                </ul>
-            </div>
-            <div>
-                <h2>Service client</h2>
-                <ul>
-                    <li><a href="{{ auth()->check() ? route('my-orders') : route('login') }}">Mes commandes</a></li>
-                    <li><a href="{{ route('cart.index') }}">Mon panier</a></li>
-                    <li><a href="{{ route('contact') }}">Retours et assistance</a></li>
-                </ul>
-            </div>
-            @if (!empty($randomProducts) && $randomProducts->isNotEmpty())
-                <div>
-                    <h2>À découvrir</h2>
-                    <ul>
-                        @foreach ($randomProducts as $product)
-                            <li><a href="{{ route('product', $product->id) }}">{{ \Illuminate\Support\Str::limit($product->name, 42) }}</a></li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-        </div>
-        <div class="store-width store-footer-bottom">
-            <span>© {{ now()->year }} Mobidigitech</span>
-            @isset($categories)
-                <span>{{ \App\Models\Visit::count() }} visites · {{ \App\Models\Visit::distinct('visitor_id')->count('visitor_id') }} visiteurs uniques</span>
-            @endisset
-        </div>
-    </footer>
+    @include('user.layouts.footer')
 
     <aside id="cookie-consent-banner" class="store-cookie" aria-label="Préférences de cookies" style="display: none">
         <div class="store-width">

@@ -2,6 +2,7 @@
     <a class="store-product-media" href="{{ route('product', $itemProduct->id) }}" tabindex="-1" aria-hidden="true">
         @include('user.layouts.product-image', ['itemProduct' => $itemProduct])
         <span class="store-stock {{ $itemProduct->stock_status === 'instock' ? 'is-available' : 'is-unavailable' }}">{{ $itemProduct->stock_status === 'instock' ? 'En stock' : 'Rupture de stock' }}</span>
+        <span class="store-product-view"><i class="far fa-arrow-right"></i></span>
     </a>
     @if ($canAdd ?? true)
         <form class="store-quick-form" method="POST" action="{{ route('addToCart', $itemProduct->id) }}" data-quick-cart>
