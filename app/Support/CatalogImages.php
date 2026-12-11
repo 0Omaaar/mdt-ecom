@@ -15,18 +15,40 @@ final class CatalogImages
             ?? (self::gallery($product)[0] ?? asset(self::PLACEHOLDER));
     }
 
-    public static function productFile(Product $product, ?string $name): ?string
+    public static function thumbnailPath(Product $product): ?string
     {
-        $directories = [
-            'images/products/' . $product->id,
-            'images/images/products/' . $product->id,
-        ];
+        $relative = self::findRelative(self::productDirectories($product), $product->image);
 
-        if ($product->dolibarr_id) {
-            $directories[] = 'productsDolibarr/' . $product->dolibarr_id;
+        if ($relative === null) {
+            foreach (self::productFileNames($product) as $name) {
+                $relative = self::findRelative(self::productDirectories($product), $name);
+                if ($relative !== null) {
+                    break;
+                }
+            }
         }
 
-        return self::find($directories, $name);
+        if ($relative === null && $product->dolibarr_id) {
+            $directory = 'productsDolibarr/' . $product->dolibarr_id;
+            if (is_dir(public_path($directory))) {
+                foreach (File::files(public_path($directory)) as $file) {
+                    $relative = self::findRelative([$directory], $file->getFilename());
+                    if ($relative !== null) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        $relative ??= self::PLACEHOLDER;
+        $fullPath = public_path($relative);
+
+        return is_file($fullPath) ? $fullPath : null;
+    }
+
+    public static function productFile(Product $product, ?string $name): ?string
+    {
+        return self::find(self::productDirectories($product), $name);
     }
 
     public static function gallery(Product $product): array
@@ -55,7 +77,45 @@ final class CatalogImages
             ?? asset(self::PLACEHOLDER);
     }
 
+    private static function productDirectories(Product $product): array
+    {
+        $directories = [
+            'images/products/' . $product->id,
+            'images/images/products/' . $product->id,
+        ];
+
+        if ($product->dolibarr_id) {
+            $directories[] = 'productsDolibarr/' . $product->dolibarr_id;
+        }
+
+        return $directories;
+    }
+
+    private static function productFileNames(Product $product): array
+    {
+        $names = [$product->image];
+
+        foreach ($product->images as $image) {
+            $names[] = $image->path;
+        }
+
+        return array_values(array_filter($names));
+    }
+
     private static function find(array $directories, ?string $name): ?string
+    {
+        $relative = self::findRelative($directories, $name);
+        if ($relative === null) {
+            return null;
+        }
+
+        $directory = dirname($relative);
+        $file = basename($relative);
+
+        return asset($directory . '/' . rawurlencode($file));
+    }
+
+    private static function findRelative(array $directories, ?string $name): ?string
     {
         if (!$name || strpbrk($name, "/\\\0") !== false) {
             return null;
@@ -68,7 +128,7 @@ final class CatalogImages
 
         foreach ($directories as $directory) {
             if (is_file(public_path($directory . '/' . $name))) {
-                return asset($directory . '/' . rawurlencode($name));
+                return $directory . '/' . $name;
             }
         }
 

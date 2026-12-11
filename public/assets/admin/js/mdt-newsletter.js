@@ -87,4 +87,9 @@ $(function () {
         submit.disabled = true;
         submit.textContent = 'Envoi…';
     });
+
+    window.addEventListener('pageshow', () => {
+        submit.innerHTML = '<i class="ft-send" aria-hidden="true"></i> Envoyer';
+        updatePreview();
+    });
 });

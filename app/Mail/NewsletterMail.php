@@ -15,6 +15,7 @@ class NewsletterMail extends Mailable
 
     public $productName;
     public $productImage;
+    public $productImagePath;
     public $productDescription;
     public $productPrice;
     public $messageContent;
@@ -25,6 +26,7 @@ class NewsletterMail extends Mailable
     {
         $this->productName = $data['productName'];
         $this->productImage = $data['productImage'];
+        $this->productImagePath = $data['productImagePath'] ?? null;
         $this->productDescription = $data['productDescription'];
         $this->productPrice = $data['productPrice'];
         $this->messageContent = $data['messageContent'];
@@ -37,7 +39,7 @@ class NewsletterMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Newsletter Mail',
+            subject: $this->productName ? 'Mobidigitech — ' . $this->productName : 'Newsletter Mobidigitech',
         );
     }
 
@@ -51,6 +53,7 @@ class NewsletterMail extends Mailable
             with: [
                 'productName' => $this->productName,
                 'productImage' => $this->productImage,
+                'productImagePath' => $this->productImagePath,
                 'productDescription' => $this->productDescription,
                 'productPrice' => $this->productPrice,
                 'messageContent' => $this->messageContent,

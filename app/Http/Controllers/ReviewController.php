@@ -49,12 +49,17 @@ class ReviewController extends Controller
     public function answerReviewWithMail(Request $request, $id){
         $review = Review::findOrFail($id);
 
-        Mail::to($review->email)->queue(new ReviewMail($review, $request->response));
+        try {
+            Mail::to($review->email)->send(new ReviewMail($review, $request->response));
 
-        $review->status = 'Traité';
-        $review->save();
+            $review->status = 'Traité';
+            $review->save();
 
-        return redirect()->back()->with('success', 'Votre Réponse est envoyée avec succès');
+            return redirect()->back()->with('success', 'Votre Réponse est envoyée avec succès');
+        } catch (Exception $exception) {
+            report($exception);
+            return redirect()->back()->with('error', 'L’envoi de la réponse a rencontré une erreur.');
+        }
     }
 
     public function destroy($id){

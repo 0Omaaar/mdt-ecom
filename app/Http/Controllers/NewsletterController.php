@@ -41,8 +41,12 @@ class NewsletterController extends Controller
             'emails' => 'required|string',
             'message' => 'nullable|string',
         ]);
-        $recipients = array_unique(array_map('trim', explode(',', $input['emails'])));
+        $recipients = array_values(array_unique(array_filter(
+            array_map('trim', explode(',', $input['emails'])),
+            fn (string $email) => $email !== ''
+        )));
         Validator::make(['recipients' => $recipients], [
+            'recipients' => 'required|array|min:1',
             'recipients.*' => 'required|email',
         ], ['recipients.*.email' => 'Une adresse de la sélection est invalide.'])->validate();
 
@@ -51,17 +55,22 @@ class NewsletterController extends Controller
             $productData = [
                 'productName' => $product->name,
                 'productImage' => CatalogImages::thumbnail($product),
+                'productImagePath' => CatalogImages::thumbnailPath($product),
                 'productDescription' => $product->brief_description,
-                'productPrice' => $product->price,
+                'productPrice' => number_format((float) $product->price, 2, ',', ' ') . ' DH',
                 'messageContent' => $input['message'] ?? null,
                 'productUrl' => route('product', $product->id),
             ];
 
             foreach ($recipients as $email) {
-                Mail::to($email)->queue(new NewsletterMail($productData));
+                Mail::to($email)->send(new NewsletterMail($productData));
             }
 
-            return redirect()->back()->with('success', 'E-mail mis en file d’envoi.');
+            $status = count($recipients) === 1
+                ? 'E-mail envoyé avec succès.'
+                : count($recipients) . ' e-mails envoyés avec succès.';
+
+            return redirect()->back()->with('success', $status);
         } catch (\Exception $exception) {
             report($exception);
             return redirect()->back()->with('error', 'L’envoi de la newsletter a rencontré une erreur.');

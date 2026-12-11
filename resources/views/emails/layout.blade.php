@@ -12,7 +12,11 @@
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#fff;border:1px solid #D8E3EF;">
                     <tr>
                         <td style="padding:12px 22px;background:#fff;border-top:4px solid #0063D1;border-bottom:1px solid #D8E3EF;">
-                            <a href="{{ route('home') }}"><img src="{{ asset('images/images/Login/newlogo.png') }}" alt="Mobidigitech" width="176" style="display:block;width:176px;height:auto;border:0;"></a>
+                            @php
+                                $logoPath = public_path('images/images/Login/newlogo.png');
+                                $logoSrc = (isset($message) && is_file($logoPath)) ? $message->embed($logoPath) : asset('images/images/Login/newlogo.png');
+                            @endphp
+                            <a href="{{ route('home') }}"><img src="{{ $logoSrc }}" alt="Mobidigitech" width="176" style="display:block;width:176px;height:auto;border:0;"></a>
                         </td>
                     </tr>
                     <tr>

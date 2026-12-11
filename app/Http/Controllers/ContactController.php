@@ -97,9 +97,16 @@ class ContactController extends Controller
 
             event(new NewOrder($contact->id));
 
-            Mail::to(env('MAIL_FROM_ADDRESS', 'admin@mobidigitech.com'))->queue(new NotificationMail('notification-contact', $request->email, 'Nouveau Message de ' . $request->name));
-
             DB::commit();
+
+            try {
+                $adminEmail = config('mail.from.address', 'admin@mobidigitech.com');
+                if (!empty($adminEmail)) {
+                    Mail::to($adminEmail)->send(new NotificationMail('notification-contact', $request->email, 'Nouveau Message de ' . $request->name));
+                }
+            } catch (\Exception $mailEx) {
+                report($mailEx);
+            }
 
             return redirect()->back()->with('success', 'Votre Message est envoyé avec succès, merci !');
         } catch (\Exception $e) {
@@ -122,12 +129,17 @@ class ContactController extends Controller
     {
         $contact = \App\Models\ContactSubmission::findOrFail($id);
 
-        Mail::to($contact->email)->queue(new ContactMail((object)$contact->toArray(), $request->response));
+        try {
+            Mail::to($contact->email)->send(new ContactMail((object)$contact->toArray(), $request->response));
 
-        $contact->status = 'Traité';
-        $contact->save();
+            $contact->status = 'Traité';
+            $contact->save();
 
-        return redirect()->back()->with('success', 'Votre Réponse est envoyée avec succès');
+            return redirect()->back()->with('success', 'Votre Réponse est envoyée avec succès');
+        } catch (\Exception $exception) {
+            report($exception);
+            return redirect()->back()->with('error', 'L’envoi de la réponse a rencontré une erreur.');
+        }
     }
 
     public function destroy($id)
