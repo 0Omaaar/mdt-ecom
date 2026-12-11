@@ -114,45 +114,52 @@ bindStoreImages(document);
 
 const heroSlider = $('.store-hero-slider');
 if (heroSlider.length) {
-    const controls = document.querySelector('.store-hero-controls');
-    const toggle = controls.querySelector('[data-hero-toggle]');
-    const toggleIcon = toggle.querySelector('i');
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const fadeDuration = 360;
-    let paused = false;
+    const heroProgress = document.querySelector('.store-hero-progress');
+    const fadeDuration = 580;
 
-    heroSlider.slick({
-        arrows: true,
-        appendArrows: controls.querySelector('[data-hero-arrows]'),
-        dots: true,
-        appendDots: controls.querySelector('[data-hero-dots]'),
-        fade: true,
-        cssEase: 'ease-in-out',
-        speed: motionPreference.matches ? 0 : fadeDuration,
-        autoplay: !motionPreference.matches,
-        autoplaySpeed: 6500,
-        pauseOnDotsHover: true,
-        prevArrow: '<button type="button" aria-label="Diapositive précédente"><i class="far fa-arrow-left" aria-hidden="true"></i></button>',
-        nextArrow: '<button type="button" aria-label="Diapositive suivante"><i class="far fa-arrow-right" aria-hidden="true"></i></button>'
-    });
-
-    function updateHeroPlayback() {
-        const reduced = motionPreference.matches;
-        heroSlider.slick('slickSetOption', 'speed', reduced ? 0 : fadeDuration, false);
-        heroSlider.slick(paused || reduced ? 'slickPause' : 'slickPlay');
-        toggle.hidden = reduced;
-        toggle.setAttribute('aria-label', paused ? 'Relancer le défilement' : 'Mettre en pause le défilement');
-        toggleIcon.classList.toggle('fa-play', paused);
-        toggleIcon.classList.toggle('fa-pause', !paused);
+    function restartHeroProgress() {
+        if (!heroProgress) return;
+        heroProgress.classList.remove('is-running');
+        if (motionPreference.matches) return;
+        void heroProgress.offsetWidth;
+        heroProgress.classList.add('is-running');
     }
 
-    toggle.addEventListener('click', () => {
-        paused = !paused;
-        updateHeroPlayback();
+    heroSlider.on('init', () => {
+        restartHeroProgress();
     });
-    motionPreference.addEventListener('change', updateHeroPlayback);
-    toggle.hidden = motionPreference.matches;
-    controls.hidden = false;
+
+    heroSlider.on('beforeChange', (event, slick, currentSlide, nextSlide) => {
+        if (currentSlide === nextSlide || motionPreference.matches) return;
+        slick.$slides.removeClass('is-hero-leaving');
+        slick.$slides.eq(currentSlide).addClass('is-hero-leaving');
+        if (heroProgress) heroProgress.classList.remove('is-running');
+    });
+
+    heroSlider.on('afterChange', (event, slick) => {
+        slick.$slides.removeClass('is-hero-leaving');
+        restartHeroProgress();
+    });
+
+    heroSlider.slick({
+        arrows: false,
+        dots: false,
+        fade: true,
+        cssEase: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        speed: motionPreference.matches ? 0 : fadeDuration,
+        autoplay: !motionPreference.matches,
+        autoplaySpeed: 5000,
+        pauseOnHover: false,
+        pauseOnFocus: true
+    });
+
+    motionPreference.addEventListener('change', () => {
+        const reduced = motionPreference.matches;
+        heroSlider.slick('slickSetOption', 'speed', reduced ? 0 : fadeDuration, false);
+        heroSlider.slick(reduced ? 'slickPause' : 'slickPlay');
+        restartHeroProgress();
+    });
 }
 
 const categoryPicker = document.querySelector('[data-store-category-picker]');

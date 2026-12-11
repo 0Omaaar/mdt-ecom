@@ -99,19 +99,13 @@
                                     </a>
                                 </div>
                                 <div class="store-hero-art">
-                                    <img src="{{ asset('assets/user/images/slider/electronic/' . $image) }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}" data-store-image>
+                                    <img src="{{ asset('assets/user/images/slider/electronic/' . $image) }}" alt="" loading="eager" decoding="async" data-store-image>
                                 </div>
                             </article>
                         </div>
                     @endforeach
                 </div>
-                <div class="store-hero-controls" role="group" aria-label="Commandes du carrousel" hidden>
-                    <div data-hero-dots></div>
-                    <button type="button" class="store-hero-toggle" aria-label="Mettre en pause le défilement" data-hero-toggle hidden>
-                        <i class="far fa-pause" aria-hidden="true"></i>
-                    </button>
-                    <div class="store-hero-arrows" data-hero-arrows></div>
-                </div>
+                <div class="store-hero-progress" aria-hidden="true"><span></span></div>
             </section>
         </div>
 
