@@ -8,8 +8,8 @@ use App\Models\Category;
 use App\Models\HomepageOffer;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Setting;
 use App\Models\SubCategory;
+use App\Support\HomepageSlides;
 use App\Support\StorefrontPricing;
 use ComposerAutoloaderInit7e8c3c14ff33b199b4a0838993eb8423;
 use Illuminate\Http\Request;
@@ -49,9 +49,7 @@ class HomeController extends Controller
         $offerSettings = StorefrontPricing::offers()->load('product.images');
         $homepageOffers = collect(HomepageOffer::SUBJECTS)->map(fn ($subject) => $offerSettings->get($subject))
             ->filter(fn ($offer) => $offer?->product);
-        $slider1 = Setting::where('subject', 'content-slider-1')->first();
-        $slider2 = Setting::where('subject', 'content-slider-2')->first();
-        $slider3 = Setting::where('subject', 'content-slider-3')->first();
+        $slides = HomepageSlides::current();
 
 
         return view('user.home', compact(
@@ -61,9 +59,7 @@ class HomeController extends Controller
             'cart',
             'randomProducts',
             'homepageOffers',
-            'slider1',
-            'slider2',
-            'slider3',
+            'slides',
             'selectionProducts',
             'nouveauteProducts',
             'topVentesProducts',

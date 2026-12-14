@@ -8,6 +8,7 @@ use App\Models\HomepageOffer;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\SubCategory;
+use App\Support\HomepageSlides;
 use App\Support\StorefrontPricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +17,15 @@ use Illuminate\Support\Facades\File;
 
 class ManageContentController extends Controller
 {
-    public function index (){
-        return view('admin.manage_content.index');
+    public function index()
+    {
+        $slides = HomepageSlides::current();
+        $offers = StorefrontPricing::offers()->load('product.images');
+        $dealQuery = Product::where('dayDeals', true);
+        $dealCount = $dealQuery->count();
+        $dayDeals = $dealQuery->with('images')->orderBy('id')->limit(6)->get();
+
+        return view('admin.manage_content.index', compact('slides', 'offers', 'dayDeals', 'dealCount'));
     }
 
     public function sliders(){

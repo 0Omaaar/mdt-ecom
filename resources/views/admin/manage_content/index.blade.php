@@ -2,29 +2,53 @@
 
 @section('title', 'Page d’accueil')
 
-@section('content')
-    @include('admin.workspace-heading', [
-        'title' => 'Page d’accueil',
-        'description' => 'Gérez les visuels et les produits mis en avant dans la boutique.',
-        'action' => ['url' => route('home'), 'icon' => 'ft-external-link', 'label' => 'Voir la boutique'],
-    ])
+@section('head')
+    <link rel="stylesheet" href="{{ asset('assets/mdt-home-offers.css') }}">
+@endsection
 
-    <div class="admin-content-grid">
-        @foreach ([
-            ['Diaporama', 'Images, titres et liens des trois diapositives.', 'admin.content.sliders', 'slider/electronic/img_01.png', 'ft-image'],
-            ['Offre vedette 1', 'Produit, visuel, texte et pourcentage affiché.', 'admin.content.offer1', null, 'ft-tag'],
-            ['Offre vedette 2', 'Produit, visuel, texte et pourcentage affiché.', 'admin.content.offer2', null, 'ft-tag'],
-            ['Offres du jour', 'Produits affichés dans les offres du jour.', 'admin.content.dayDeals', null, 'ft-clock'],
-        ] as [$title, $description, $destination, $image, $icon])
-            <a href="{{ route($destination) }}" class="admin-content-tile">
-                @if ($image)
-                    <img src="{{ asset('assets/user/images/' . $image) }}" alt="" loading="lazy">
-                @else
-                    <span class="admin-content-icon"><i class="{{ $icon }}" aria-hidden="true"></i></span>
+@section('content')
+    @include('admin.workspace-heading', ['title' => 'Page d’accueil', 'description' => 'Aperçu du contenu publié et accès aux réglages.'])
+
+    <div class="admin-homepage-layout">
+        @include('admin.manage_content.slideshow-preview')
+
+        <div class="admin-homepage-offers">
+            @foreach (\App\Models\HomepageOffer::SUBJECTS as $slot => $subject)
+                @include('admin.manage_content.offer-preview', ['offer' => $offers->get($subject)])
+            @endforeach
+        </div>
+
+        <section class="admin-homepage-section admin-homepage-deals" aria-labelledby="homepage-deals">
+            <header class="admin-homepage-heading">
+                <div>
+                    <h2 id="homepage-deals">Offres du jour</h2>
+                    <span @class(['admin-status', 'admin-status-positive' => $dealCount, 'admin-status-neutral' => !$dealCount])>
+                        {{ $dealCount ? $dealCount . ($dealCount === 1 ? ' produit affiché' : ' produits affichés') : 'Aucun produit affiché' }}
+                    </span>
+                </div>
+                <a class="btn btn-outline-primary" href="{{ route('admin.content.dayDeals') }}">Gérer les offres</a>
+            </header>
+            @if ($dayDeals->isNotEmpty())
+                <ul class="admin-homepage-deal-list">
+                    @foreach ($dayDeals as $deal)
+                        <li>
+                            <a href="{{ route('admin.products.show', $deal) }}">
+                                <img src="{{ \App\Support\CatalogImages::thumbnail($deal) }}" width="48" height="48" alt="" loading="lazy">
+                                <span><strong>{{ $deal->name }}</strong><small>{{ number_format((float) \App\Support\StorefrontPricing::unitPrice($deal), 2, ',', ' ') }} DH</small></span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($dealCount > $dayDeals->count())
+                    <p class="admin-empty">{{ $dayDeals->count() }} produits sur {{ $dealCount }} dans cet aperçu.</p>
                 @endif
-                <h2>{{ $title }} <i class="ft-arrow-up-right" aria-hidden="true"></i></h2>
-                <p>{{ $description }}</p>
-            </a>
-        @endforeach
+            @else
+                <p class="admin-empty">Sélectionnez des produits dans les offres du jour pour les afficher sur la boutique.</p>
+            @endif
+        </section>
     </div>
+@endsection
+
+@section('script')
+    <script src="{{ asset('assets/admin/js/mdt-homepage-preview.js') }}" defer></script>
 @endsection

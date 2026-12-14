@@ -84,22 +84,18 @@
             <section class="store-home-hero" aria-label="À la une">
                 <h1 class="sr-only">Mobidigitech, boutique informatique au Maroc</h1>
                 <div class="store-hero-slider">
-                    @foreach ([
-                        [$slider1, 'img_01.png', 'Informatique et équipements', 'PC portables, ordinateurs de bureau et accessoires. En boutique à Témara et en livraison au Maroc.'],
-                        [$slider2, 'img_02.png', 'Équipez votre bureau', 'Composez un espace de travail qui vous ressemble.'],
-                        [$slider3, 'img_03.png', 'Matériel et accessoires gaming', 'Retrouvez notre sélection de matériel gaming.'],
-                    ] as [$slide, $image, $title, $description])
+                    @foreach ($slides as $slide)
                         <div>
                             <article class="store-hero-slide">
                                 <div class="store-hero-copy">
-                                    <h2>{{ $slide->optional_content_1 ?? $title }}</h2>
-                                    <p>{{ $slide->optional_content_2 ?? $description }}</p>
-                                    <a class="store-button store-button-accent" href="{{ !empty($slide->content) ? route('product', $slide->content) : route('products') }}">
-                                        {{ $slide->optional_content_3 ?? 'Explorer le catalogue' }} <i class="far fa-arrow-right" aria-hidden="true"></i>
+                                    <h2>{{ $slide['title'] }}</h2>
+                                    <p>{{ $slide['description'] }}</p>
+                                    <a class="store-button store-button-accent" href="{{ $slide['url'] }}">
+                                        {{ $slide['button'] }} <i class="far fa-arrow-right" aria-hidden="true"></i>
                                     </a>
                                 </div>
                                 <div class="store-hero-art">
-                                    <img src="{{ asset('assets/user/images/slider/electronic/' . $image) }}" alt="" loading="eager" decoding="async" data-store-image>
+                                    <img src="{{ asset($slide['image']) }}" alt="" loading="eager" decoding="async" data-store-image>
                                 </div>
                             </article>
                         </div>
