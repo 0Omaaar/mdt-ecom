@@ -37,9 +37,12 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SettingsContoller;
+use App\Models\Notification;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SupportThread;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Category;
 use App\Models\SubCategory;
@@ -65,7 +68,7 @@ Route::prefix('giftcards')->group(function () {
 
 
 // ADMIN ROUTE
-Route::get('/admin/index', function() {
+Route::get('/admin/index', function (Request $request) {
     $totalProducts = Product::count();
     $totalProductsInStock = Product::where('stock_status', 'instock')->count();
     $totalProductsOutStock = Product::where('stock_status', 'outstock')->count();
@@ -75,6 +78,13 @@ Route::get('/admin/index', function() {
     $totalOrdersEnAttente = Order::where('status', 'en attente')->count();
     $totalOrdersValidee = Order::where('status', 'validée')->count();
     $totalOrdersAnnulee = Order::where('status', 'annulée')->count();
+    $dashboardDate = now('Africa/Casablanca')->startOfDay();
+    $storageTimezone = config('app.timezone');
+    $ordersToday = Order::where('created_at', '>=', $dashboardDate->copy()->setTimezone($storageTimezone))
+        ->where('created_at', '<', $dashboardDate->copy()->addDay()->setTimezone($storageTimezone))->count();
+    $unreadContactNotifications = Notification::where('subject', 'new-contact')
+        ->where('id', '>', (int) $request->user()->admin_notifications_read_id)->count();
+    $openSupportRequests = SupportThread::whereNull('resolved_at')->count();
 
     $orders = Order::latest()->take(5)->get();
 
@@ -96,7 +106,7 @@ Route::get('/admin/index', function() {
             'month' => Carbon::create()->month($month)->format('M'),
             'sales' => Order::where('status', 'validée')
                 ->whereMonth('created_at', $month)
-                ->whereYear('created_at', Carbon::now()->year)
+                ->whereYear('created_at', $dashboardDate->year)
                 ->count(),
         ];
     }
@@ -117,6 +127,10 @@ Route::get('/admin/index', function() {
         'totalOrdersEnAttente',
         'totalOrdersValidee',
         'totalOrdersAnnulee',
+        'dashboardDate',
+        'ordersToday',
+        'unreadContactNotifications',
+        'openSupportRequests',
         'totalSalesCount',
         'totalInventoryCost',
         'totalRevenue'

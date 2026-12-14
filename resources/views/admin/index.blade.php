@@ -23,20 +23,31 @@
     <div class="admin-overview">
         @include('admin.workspace-heading', [
             'title' => 'Vue d’ensemble',
-            'description' => ucfirst(now()->locale('fr')->translatedFormat('l j F Y')),
+            'description' => ucfirst($dashboardDate->locale('fr')->translatedFormat('l j F Y')),
             'action' => ['url' => route('admin.products.create'), 'icon' => 'ft-plus', 'label' => 'Ajouter un produit'],
         ])
 
+        <section class="admin-queue-panel" aria-labelledby="admin-queue-title">
+            <h2 id="admin-queue-title">À traiter</h2>
+            <ul class="admin-queue-list">
+                @foreach ([
+                    [$totalOrdersEnAttente, 'Commandes à valider', $ordersToday . ($ordersToday === 1 ? ' reçue aujourd’hui' : ' reçues aujourd’hui'), 'ft-shopping-bag', route('admin.orders.index', ['status' => 'en attente'])],
+                    [$unreadContactNotifications, 'Notifications de messages non lues', 'Formulaire de contact', 'ft-message-square', route('admin.contact.index')],
+                    [$openSupportRequests, 'Demandes d’assistance ouvertes', 'Conversations en cours', 'ft-headphones', route('admin.support.index', ['state' => 'open'])],
+                ] as [$count, $label, $detail, $icon, $url])
+                    <li>
+                        <a class="admin-queue-link" href="{{ $url }}">
+                            <i class="{{ $icon }}" aria-hidden="true"></i>
+                            <span><strong>{{ $label }}</strong><small>{{ $detail }}</small></span>
+                            <span @class(['admin-queue-count', 'needs-attention' => $count > 0])>{{ $count }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
         <div class="admin-overview-summary">
-            <section class="admin-queue-panel" aria-labelledby="admin-queue-title">
-                <div class="admin-queue-title">
-                    <i class="ft-inbox" aria-hidden="true"></i>
-                    <h2 id="admin-queue-title">Commandes à traiter</h2>
-                </div>
-                <strong class="admin-queue-number">{{ $totalOrdersEnAttente }}</strong>
-                <p>{{ $totalOrdersEnAttente > 0 ? 'En attente de validation' : 'Toutes les commandes sont à jour.' }}</p>
-                <a class="admin-queue-link" href="{{ route('admin.orders.index', $totalOrdersEnAttente ? ['status' => 'en attente'] : []) }}">Ouvrir les commandes <i class="ft-arrow-up-right" aria-hidden="true"></i></a>
-            </section>
+            @include('admin.overview.trend')
 
             <section class="admin-overview-metrics" aria-label="Chiffres de la boutique">
                 <div class="admin-metric admin-metric-wide">
@@ -67,7 +78,7 @@
                 @if ($orders->isNotEmpty())
                     <table class="table admin-order-overview-table">
                         <thead>
-                            <tr><th scope="col">Commande</th><th scope="col">Client</th><th scope="col">Statut</th><th scope="col">Total</th><th scope="col"><span class="sr-only">Ouvrir la commande</span></th></tr>
+                            <tr><th scope="col">Commande</th><th scope="col">Client</th><th scope="col">Statut</th><th scope="col">Total</th><th scope="col"><span class="sr-only">Aperçu de la commande</span></th></tr>
                         </thead>
                         <tbody>
                             @foreach ($orders as $order)
@@ -93,7 +104,7 @@
                                     </td>
                                     <td><span class="admin-status admin-status-{{ match ($order->status) {'validée' => 'positive', 'annulée' => 'critical', default => 'pending'} }}">{{ $order->status }}</span></td>
                                     <td class="admin-order-total">{{ $money($order->total_price) }} <small>DH</small></td>
-                                    <td><a class="admin-table-open" href="{{ route('admin.orders.show', $order->id) }}" aria-label="Ouvrir la commande {{ $order->id }}"><i class="ft-chevron-right" aria-hidden="true"></i></a></td>
+                                    <td><button class="admin-table-open" type="button" data-admin-dialog-open="order-preview-{{ $order->id }}" aria-haspopup="dialog" aria-label="Aperçu de la commande {{ $order->id }}"><i class="ft-eye" aria-hidden="true"></i></button></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -127,27 +138,25 @@
                 </ul>
             </section>
 
-            <section class="card admin-overview-trend" aria-labelledby="admin-monthly-title">
-                <div class="card-header">
-                    <h2 class="card-title" id="admin-monthly-title">Commandes validées par mois</h2>
-                    <span class="admin-table-meta">{{ now()->year }}</span>
-                </div>
-                <div class="card-body">
-                    @if ($yearlySales > 0)
-                        <div id="monthly-sales" class="admin-chart-box" aria-label="Histogramme des commandes validées" role="img"></div>
-                        <details class="admin-chart-numbers">
-                            <summary>Voir les valeurs mensuelles</summary>
-                            <dl>
-                                @foreach ($monthlySales as $index => $month)
-                                    <div><dt>{{ $monthlyLabels[$index] }}</dt><dd>{{ $month['sales'] }}</dd></div>
+            <section class="card" aria-labelledby="admin-ranked-title">
+                <div class="card-header"><h2 class="card-title" id="admin-ranked-title">Produits les plus commandés</h2></div>
+                @if ($mostOrderedProducts->isNotEmpty())
+                    <div class="table-responsive">
+                        <table class="table admin-ranked-table mb-0">
+                            <thead><tr><th scope="col">Produit</th><th scope="col">Commandes</th><th scope="col">Quantité vendue</th><th scope="col">Prix</th></tr></thead>
+                            <tbody>
+                                @foreach ($mostOrderedProducts as $product)
+                                    <tr>
+                                        <th scope="row"><a href="{{ route('admin.products.show', $product->id) }}">{{ $product->name }}</a></th>
+                                        <td>{{ $product->order_count }}</td><td>{{ $product->total_quantity }}</td><td class="text-nowrap">{{ $money($product->price) }} DH</td>
+                                    </tr>
                                 @endforeach
-                            </dl>
-                        </details>
-                    @else
-                        <p class="admin-panel-empty mb-0"><i class="ft-bar-chart-2" aria-hidden="true"></i> Aucune commande validée cette année.</p>
-                    @endif
-                </div>
-                <div class="admin-trend-footer">{{ $totalOrdersValidee }} validées <span aria-hidden="true">·</span> {{ $totalOrdersAnnulee }} annulées</div>
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <p class="admin-panel-empty"><i class="ft-box" aria-hidden="true"></i> Aucune vente enregistrée.</p>
+                @endif
             </section>
 
             <section class="card admin-overview-stock" aria-labelledby="admin-stock-title">
@@ -164,28 +173,11 @@
                 </dl>
             </section>
         </div>
-
-        <section class="card" aria-labelledby="admin-ranked-title">
-            <div class="card-header"><h2 class="card-title" id="admin-ranked-title">Produits les plus commandés</h2></div>
-            @if ($mostOrderedProducts->isNotEmpty())
-                <div class="table-responsive">
-                    <table class="table admin-ranked-table mb-0">
-                        <thead><tr><th scope="col">Produit</th><th scope="col">Commandes</th><th scope="col">Quantité vendue</th><th scope="col">Prix</th></tr></thead>
-                        <tbody>
-                            @foreach ($mostOrderedProducts as $product)
-                                <tr>
-                                    <th scope="row"><a href="{{ route('admin.products.show', $product->id) }}">{{ $product->name }}</a></th>
-                                    <td>{{ $product->order_count }}</td><td>{{ $product->total_quantity }}</td><td class="text-nowrap">{{ $money($product->price) }} DH</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <p class="admin-panel-empty"><i class="ft-box" aria-hidden="true"></i> Aucune vente enregistrée.</p>
-            @endif
-        </section>
     </div>
+
+    @foreach ($orders as $order)
+        @include('admin.overview.order-preview')
+    @endforeach
 @endsection
 
 @section('script')
@@ -205,7 +197,7 @@
                 axisY: { onlyInteger: true, offset: 30 }
             }, [
                 ['screen and (max-width: 560px)', {
-                    axisX: { labelInterpolationFnc: (month, index) => index % 2 === 0 ? month : '' }
+                    axisX: { labelInterpolationFnc: (month, index) => [0, 3, 6, 9, 11].includes(index) ? month : '' }
                 }]
             ]);
         </script>

@@ -44,27 +44,7 @@
                 <div class="card-header"><h2 class="card-title" id="admin-order-delivery">Suivi de la commande</h2></div>
                 <div class="card-body">
                     @include('user.orders.progress', ['order' => $order])
-                    @php
-                        $nextStage = $order->nextDeliveryStage();
-                    @endphp
-                    @if ($nextStage)
-                        <form class="mt-2" method="POST" action="{{ route('admin.orders.delivery', $order) }}">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="stage" value="{{ $nextStage }}">
-                            <button class="btn btn-primary" type="submit"><i class="ft-check" aria-hidden="true"></i> {{ match ($nextStage) {
-                                'prepared' => 'Confirmer la préparation',
-                                'shipping' => 'Confirmer l’expédition',
-                                'delivered' => $order->shipping_method === 'local' ? 'Confirmer le retrait' : 'Confirmer la livraison',
-                            } }}</button>
-                        </form>
-                    @elseif ($order->status === 'en attente')
-                        <form class="mt-2" method="POST" action="{{ route('admin.orders.validate', $order) }}">
-                            @csrf
-                            @method('PATCH')
-                            <button class="btn btn-primary" type="submit"><i class="ft-check" aria-hidden="true"></i> Valider la commande</button>
-                        </form>
-                    @endif
+                    @include('admin.orders.all-orders.delivery-action')
                 </div>
             </section>
             <section class="card mb-2" aria-labelledby="admin-order-state">

@@ -62,6 +62,7 @@ function openAdminSearch() {
     adminQuery.value = '';
     filterAdminPages();
     adminSearch.showModal();
+    adminQuery.focus();
 }
 
 adminSearchTrigger.addEventListener('click', openAdminSearch);
@@ -74,6 +75,11 @@ adminSearch.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         event.preventDefault();
         adminSearch.close();
+        return;
+    }
+    if (event.key === 'Enter' && event.target === adminQuery) {
+        event.preventDefault();
+        adminResults.querySelector('a:not([hidden])')?.click();
         return;
     }
     if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
@@ -103,6 +109,8 @@ document.addEventListener('keydown', event => {
 });
 
 document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-admin-dialog-open]');
+    if (trigger) document.getElementById(trigger.dataset.adminDialogOpen)?.showModal();
     event.target.closest('[data-admin-dialog-close]')?.closest('dialog')?.close();
     event.target.closest('[data-admin-toast-close]')?.closest('.admin-toast')?.remove();
 });
