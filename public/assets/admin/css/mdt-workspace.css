@@ -160,7 +160,10 @@ html:has(> body.mdt-admin) {
 .admin-search-results a:is(:hover, :focus-visible, [aria-current]) { background: var(--admin-fill); }
 .admin-empty { margin: 0; padding: 12px; color: var(--admin-muted); }
 .admin-toasts { position: fixed; z-index: 1060; top: calc(var(--admin-top) + 8px); right: var(--admin-gutter); width: min(360px, calc(100% - 2 * var(--admin-gutter))); display: grid; gap: 6px; pointer-events: none; }
-.admin-toast { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 12px; border: 1px solid #bcd6cb; border-radius: var(--admin-radius); background: #eff8f4; color: #1d513a; overflow-wrap: anywhere; pointer-events: auto; }
+.admin-toast { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid #bcd6cb; border-radius: var(--admin-radius); background: #eff8f4; color: #1d513a; overflow-wrap: anywhere; pointer-events: auto; box-shadow: 0 8px 24px #102B521F; }
+.admin-toast-body { display: grid; gap: 3px; min-width: 0; font-size: .88rem; }
+.mdt-admin .admin-toast-link { display: inline-flex; align-items: center; gap: 4px; width: fit-content; color: var(--mdt-blue-hover); font-size: .82rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.admin-toast-info { border-color: #b7d2f2; background: #edf5ff; color: var(--mdt-navy); }
 .admin-toast-error { border-color: #e2beb4; background: #fbefeb; color: #842c24; }
 .admin-toast button { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font-size: 1.3rem; cursor: pointer; }
 

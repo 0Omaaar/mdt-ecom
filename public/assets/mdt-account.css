@@ -21,6 +21,7 @@
 .mdt-activity-row small { color: var(--mdt-muted); font-size: .75rem; }
 .mdt-activity-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 7px; color: var(--mdt-blue); background: var(--mdt-blue-tint); }
 .mdt-activity-icon[data-kind="order"] { background: var(--mdt-warm); color: #874600; }
+.mdt-activity-icon[data-kind="contact"] { background: #fff3e1; color: #874600; border: 1px solid #f4cfa0; }
 .mdt-activity-icon[data-kind="catalog"] { background: #e7eef9; color: var(--mdt-navy); }
 .mdt-account-heading, .mdt-order-actions { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: end; gap: 8px; }
 .mdt-order-actions { justify-content: start; margin-top: 12px; }

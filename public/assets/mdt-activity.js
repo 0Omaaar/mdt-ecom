@@ -47,8 +47,8 @@ function renderNotifications(items) {
         const icon = document.createElement('i');
         const admin = document.body.classList.contains('mdt-admin');
         const icons = admin
-            ? { order: 'ft-shopping-bag', support: 'ft-message-circle', catalog: 'ft-box' }
-            : { order: 'far fa-shopping-bag', support: 'far fa-comments', catalog: 'far fa-box' };
+            ? { order: 'ft-shopping-bag', contact: 'ft-mail', support: 'ft-message-circle', catalog: 'ft-box' }
+            : { order: 'far fa-shopping-bag', contact: 'far fa-envelope', support: 'far fa-comments', catalog: 'far fa-box' };
         icon.className = icons[item.kind] || icons.catalog;
         mark.append(icon);
         const body = document.createElement('span');
@@ -80,6 +80,22 @@ async function refreshActivity() {
         if (signature !== previous) {
             renderNotifications(data.items);
             previous = signature;
+        }
+        if (document.body.classList.contains('mdt-admin') && typeof window.adminToast === 'function' && !location.pathname.startsWith('/admin/contact')) {
+            let seenIds = [];
+            try {
+                const saved = JSON.parse(sessionStorage.getItem('mdt-admin-seen-contact-ids'));
+                if (Array.isArray(saved)) seenIds = saved;
+            } catch {}
+            const unseenContacts = data.items.filter(item => item.kind === 'contact' && !item.read && !seenIds.includes(item.id));
+            if (unseenContacts.length) {
+                const latest = unseenContacts[0];
+                window.adminToast(latest.text || latest.title, 'info', latest.url ? { label: 'Lire le message', url: latest.url } : null);
+                try {
+                    const updated = [...new Set([...seenIds, ...unseenContacts.map(item => item.id)])].slice(-40);
+                    sessionStorage.setItem('mdt-admin-seen-contact-ids', JSON.stringify(updated));
+                } catch {}
+            }
         }
         for (const item of data.items) {
             if (item.order) updateOrder(item.order);

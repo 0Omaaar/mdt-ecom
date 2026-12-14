@@ -29,7 +29,8 @@ class ActivityController extends Controller
                 'text' => $item->content,
                 'kind' => match ($item->subject) {
                     'new-order' => 'order',
-                    'new-support', 'new-contact' => 'support',
+                    'new-contact' => 'contact',
+                    'new-support' => 'support',
                     default => 'catalog',
                 },
                 'url' => $this->adminLink($item),
@@ -83,7 +84,7 @@ class ActivityController extends Controller
     private function adminLink(Notification $item): ?string
     {
         return match ($item->subject) {
-            'new-contact' => route('admin.contact.index'),
+            'new-contact' => route('admin.contact.index') . ($item->subject_id ? '#message-' . $item->subject_id : ''),
             'new-order' => $item->subject_id ? route('admin.orders.show', $item->subject_id) : null,
             'new-support' => $item->subject_id ? route('admin.support.show', $item->subject_id) : null,
             'new-product', 'update-product' => $item->subject_id ? route('admin.products.show', $item->subject_id) : null,

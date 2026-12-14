@@ -12,7 +12,6 @@
             ['Marques', 'ft-tag', 'admin.brands.index', 'admin.brands.*'],
         ],
         'Clients' => [
-            ['Messages', 'ft-message-square', 'admin.contact.index', 'admin.contact.*'],
             ['Assistance', 'ft-headphones', 'admin.support.index', 'admin.support.*'],
             ['Avis produits', 'ft-star', 'admin.reviews.index', 'admin.reviews.*'],
             ['Newsletter', 'ft-mail', 'admin.newsletter.index', 'admin.newsletter.*'],

@@ -115,19 +115,31 @@ document.addEventListener('click', event => {
     event.target.closest('[data-admin-toast-close]')?.closest('.admin-toast')?.remove();
 });
 
-window.adminToast = (message, type = 'success') => {
+window.adminToast = (message, type = 'success', action = null) => {
+    const toasts = document.querySelector('[data-admin-toasts]');
+    if (!toasts) return;
     const toast = document.createElement('div');
     toast.className = 'admin-toast admin-toast-' + type;
     toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    const body = document.createElement('div');
+    body.className = 'admin-toast-body';
     const text = document.createElement('span');
     text.textContent = message;
+    body.append(text);
+    if (action?.url && action?.label) {
+        const link = document.createElement('a');
+        link.className = 'admin-toast-link';
+        link.href = action.url;
+        link.textContent = action.label;
+        body.append(link);
+    }
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
     dismiss.dataset.adminToastClose = '';
     dismiss.setAttribute('aria-label', 'Fermer la notification');
     dismiss.textContent = '×';
-    toast.append(text, dismiss);
-    document.querySelector('[data-admin-toasts]').append(toast);
+    toast.append(body, dismiss);
+    toasts.append(toast);
 };
 
 syncAdminMenu();
