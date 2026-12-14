@@ -23,20 +23,51 @@ class SupportController extends Controller
         }
 
         $readColumn = $staff ? 'staff_read_id' : 'customer_read_id';
-        $threads = SupportThread::with('user:id,name')
+        $unread = fn ($query) => $query->where('from_staff', !$staff)
+            ->whereColumn('support_messages.id', '>', 'support_threads.' . $readColumn);
+        $query = SupportThread::with('user:id,name')
             ->when(!$staff, fn ($query) => $query->where('user_id', $request->user()->id))
-            ->withCount(['messages as unread_count' => fn ($query) => $query
-                ->where('from_staff', !$staff)
-                ->whereColumn('support_messages.id', '>', 'support_threads.' . $readColumn)])
-            ->orderByRaw('resolved_at is null desc')->latest('updated_at')->orderByDesc('id')->paginate(20);
-        $layout = $staff ? 'admin.base' : 'base';
-        $prefix = $staff ? 'admin.support' : 'support';
-        $data = compact('threads', 'thread', 'staff', 'layout', 'prefix');
-        if (!$staff) {
-            $data += ['categories' => Category::all(), 'cart' => Cart::where('user_id', $request->user()->id)->first()];
+            ->withCount(['messages as unread_count' => $unread]);
+
+        if ($staff) {
+            $search = $request->query('q');
+            $search = is_string($search) ? mb_substr(trim($search), 0, 120) : '';
+            $state = $request->query('state', 'all');
+            $state = in_array($state, ['open', 'unread', 'resolved'], true) ? $state : 'all';
+            $sort = $request->query('sort', 'priority');
+            $sort = in_array($sort, ['recent', 'oldest'], true) ? $sort : 'priority';
+
+            $query->when($search !== '', fn ($query) => $query->where(fn ($match) => $match
+                ->where('subject', 'like', "%{$search}%")
+                ->orWhereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))))
+                ->when($state === 'open', fn ($query) => $query->whereNull('resolved_at'))
+                ->when($state === 'resolved', fn ($query) => $query->whereNotNull('resolved_at'))
+                ->when($state === 'unread', fn ($query) => $query->whereHas('messages', $unread))
+                ->when($sort === 'priority', fn ($query) => $query->orderByRaw('resolved_at is null desc'));
+            $direction = $sort === 'oldest' ? 'asc' : 'desc';
+            $threads = $query->orderBy('updated_at', $direction)->orderBy('id', $direction)->paginate(20);
+            $filters = array_filter(
+                ['q' => $search, 'state' => $state === 'all' ? null : $state, 'sort' => $sort === 'priority' ? null : $sort],
+                fn ($value) => $value !== null && $value !== ''
+            );
+            $threads->appends($filters);
+            $explicitThread = $thread !== null;
+            $thread ??= $threads->getCollection()->first();
+            $thread?->loadMissing('user:id,name');
+            $prefix = 'admin.support';
+            $data = compact('threads', 'thread', 'staff', 'prefix', 'explicitThread', 'filters', 'search', 'state', 'sort');
+            $view = $request->header('X-MDT-Inbox') === '1' ? 'admin.support.inbox' : 'admin.support.index';
+
+            return response()->view($view, $data)->header('Cache-Control', 'private, no-store');
         }
 
-        return view('support.index', $data);
+        $threads = $query->orderByRaw('resolved_at is null desc')->latest('updated_at')->orderByDesc('id')->paginate(20);
+        $layout = 'base';
+        $prefix = 'support';
+        $categories = Category::all();
+        $cart = Cart::where('user_id', $request->user()->id)->first();
+
+        return view('support.index', compact('threads', 'thread', 'staff', 'layout', 'prefix', 'categories', 'cart'));
     }
 
     public function store(Request $request)
@@ -118,6 +149,10 @@ class SupportController extends Controller
                 $this->notifyCustomer($current, 'Votre demande a été résolue.');
             }
         });
+
+        if ($request->expectsJson()) {
+            return response()->json(['resolved' => true]);
+        }
 
         return back()->with('success', 'Conversation marquée comme résolue.');
     }
