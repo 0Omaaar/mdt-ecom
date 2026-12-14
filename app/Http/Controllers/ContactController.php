@@ -5,15 +5,14 @@ namespace App\Http\Controllers;
 use App\Events\NewOrder;
 use App\Mail\ContactMail;
 use App\Mail\NotificationMail;
-use App\Mail\ReviewMail;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
-use App\Models\Contact;
+use App\Models\ContactSubmission;
 use App\Models\Notification;
 use App\Models\Product;
-use App\Models\Setting;
 use App\Models\SubCategory;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +30,7 @@ class ContactController extends Controller
         $brands = Brand::all();
         $randomProducts = Product::inRandomOrder()->take(6)->get();
         $cart = $this->getUserCart();
-
+        $recaptchaEnabled = $this->recaptchaEnabled();
 
         return view('user.contact', compact(
             'categories',
@@ -39,19 +38,25 @@ class ContactController extends Controller
             'products',
             'brands',
             'randomProducts',
-            'cart'
+            'cart',
+            'recaptchaEnabled'
         ));
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
+        $recaptchaEnabled = $this->recaptchaEnabled();
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'subject' => 'required|string|max:255',
             'message' => 'required|string|max:1000',
-            'g-recaptcha-response' => 'required|string|max:4096',
-        ], [
+        ];
+        if ($recaptchaEnabled) {
+            $rules['g-recaptcha-response'] = 'required|string|max:4096';
+        }
+
+        $data = $request->validate($rules, [
             'required' => 'Ce champ est obligatoire.',
             'email.email' => 'Saisissez une adresse e-mail valide.',
             'max' => 'Ce texte est trop long.',
@@ -59,31 +64,37 @@ class ContactController extends Controller
         ]);
         $formInput = $request->only('name', 'email', 'subject', 'message');
 
-        try {
-            $verification = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
-                'secret' => config('services.recaptcha.secret'),
-                'response' => $data['g-recaptcha-response'],
-                'remoteip' => $request->ip(),
-            ]);
-            $verified = $verification->successful() && $verification->json('success') === true;
-        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
-            $verified = false;
+        if (!$recaptchaEnabled && $request->filled('hp_field')) {
+            return back()->with('success', 'Votre message a bien été envoyé.');
         }
-        if (!$verified) {
-            return back()->withInput($formInput)->withErrors([
-                'g-recaptcha-response' => 'La vérification a échoué. Réessayez pour envoyer votre message.',
-            ]);
+
+        if ($recaptchaEnabled) {
+            try {
+                $verification = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
+                    'secret' => config('services.recaptcha.secret'),
+                    'response' => $data['g-recaptcha-response'],
+                    'remoteip' => $request->ip(),
+                ]);
+                $verified = $verification->successful() && $verification->json('success') === true;
+            } catch (ConnectionException) {
+                $verified = false;
+            }
+            if (!$verified) {
+                return back()->withInput($formInput)->withErrors([
+                    'g-recaptcha-response' => 'La vérification a échoué. Réessayez pour envoyer votre message.',
+                ]);
+            }
         }
 
         try {
             $contact = DB::transaction(function () use ($request, $formInput) {
-                $contact = \App\Models\ContactSubmission::create($formInput + [
+                $contact = ContactSubmission::create($formInput + [
                     'ip_address' => $request->ip(),
                     'submitted_from_page' => mb_substr($request->headers->get('referer', ''), 0, 255),
                 ]);
                 Notification::create([
                     'subject' => 'new-contact',
-                    'content' => 'Nouveau message reçu depuis le formulaire de contact.',
+                    'content' => 'Nouveau message de ' . $contact->name . ' — ' . $contact->subject,
                     'subject_id' => $contact->id,
                 ]);
 
@@ -95,26 +106,31 @@ class ContactController extends Controller
         }
 
         rescue(fn () => event(new NewOrder($contact->id)));
-        $adminEmail = config('mail.from.address', 'admin@mobidigitech.com');
+        $adminEmail = config('mail.from.address') ?: config('storefront.email');
         if ($adminEmail) {
-            rescue(fn () => Mail::to($adminEmail)->send(new NotificationMail('notification-contact', $contact->email, 'Nouveau message de ' . $contact->name)));
+            rescue(fn () => Mail::to($adminEmail)->send(new NotificationMail('notification-contact', $contact->email, 'Nouveau message de ' . $contact->name, $contact)));
         }
 
-        return back()->with('success', 'Votre message a bien été envoyé.');
+        return back()->with('success', 'Votre message a bien été envoyé. Notre équipe vous répondra très prochainement.');
+    }
+
+    private function recaptchaEnabled(): bool
+    {
+        return filled(config('services.recaptcha.key')) && filled(config('services.recaptcha.secret'));
     }
 
     // admin functions
 
     public function admin_index()
     {
-        $contacts = \App\Models\ContactSubmission::latest()->get();
+        $contacts = ContactSubmission::latest()->get();
 
         return view('admin.contact.index', compact('contacts'));
     }
 
     public function answerContactWithMail(Request $request, $id)
     {
-        $contact = \App\Models\ContactSubmission::findOrFail($id);
+        $contact = ContactSubmission::findOrFail($id);
 
         try {
             Mail::to($contact->email)->send(new ContactMail((object)$contact->toArray(), $request->response));
@@ -132,7 +148,7 @@ class ContactController extends Controller
     public function destroy($id)
     {
         try {
-            $contact = \App\Models\ContactSubmission::findOrfail($id);
+            $contact = ContactSubmission::findOrFail($id);
             $contact->delete();
 
             return redirect()->back()->with('success', 'Message supprimé avec succès');

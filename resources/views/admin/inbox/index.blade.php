@@ -34,7 +34,7 @@
                 </thead>
                 <tbody>
                     @foreach ($messages as $entry)
-                        <tr>
+                        <tr id="message-{{ $entry->id }}">
                             <th scope="row" class="mdt-record-identity">
                                 <span class="mdt-entity-record">
                                     <span class="mdt-record-image"><i class="{{ $reviewsInbox ? 'ft-star' : 'ft-mail' }}" aria-hidden="true"></i></span>
@@ -71,4 +71,18 @@
     <script src="{{ asset('assets/admin/vendors/js/tables/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('assets/admin/vendors/js/tables/datatable/dataTables.bootstrap4.min.js') }}"></script>
     <script src="{{ asset('assets/admin/js/scripts/pages/invoices-list.js') }}"></script>
+    <script>
+        (function () {
+            function openMessageFromHash() {
+                const match = window.location.hash.match(/^#message-(\d+)$/);
+                if (!match) return;
+                const modal = document.getElementById('read-entry-' + match[1]);
+                if (modal && window.jQuery) {
+                    window.jQuery(modal).modal('show');
+                }
+            }
+            window.addEventListener('DOMContentLoaded', openMessageFromHash);
+            window.addEventListener('hashchange', openMessageFromHash);
+        })();
+    </script>
 @endsection

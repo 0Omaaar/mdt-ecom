@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\NotificationMail;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -118,6 +119,10 @@ class CustomerAccountTest extends TestCase
 
     public function test_contact_validates_fields_and_refuses_unverified_submissions(): void
     {
+        config([
+            'services.recaptcha.key' => 'test-site-key',
+            'services.recaptcha.secret' => 'test-secret-key',
+        ]);
         Mail::fake();
         Event::fake();
         Http::fake(['www.google.com/*' => Http::sequence()->push(['success' => false])->push(['success' => true])]);
@@ -131,5 +136,30 @@ class CustomerAccountTest extends TestCase
         Mail::assertNothingSent();
         $this->post(route('contact.store'), $payload + ['g-recaptcha-response' => 'test'])->assertSessionHas('success');
         $this->assertDatabaseCount('contact_submissions', 1);
+    }
+
+    public function test_contact_submits_without_recaptcha_and_notifies_admin_when_keys_missing(): void
+    {
+        config([
+            'services.recaptcha.key' => null,
+            'services.recaptcha.secret' => null,
+            'mail.from.address' => 'admin@example.test',
+        ]);
+        Mail::fake();
+        Event::fake();
+        Http::fake();
+        $payload = ['name' => 'Salma Test', 'email' => 'salma@example.test', 'subject' => 'Conseil produit', 'message' => 'Bonjour, ce PC est-il disponible ?'];
+
+        $this->post(route('contact.store'), $payload)->assertSessionHas('success');
+        $this->assertDatabaseHas('contact_submissions', ['email' => 'salma@example.test', 'status' => 'Nouveau']);
+        $this->assertDatabaseHas('notifications', ['subject' => 'new-contact']);
+        Http::assertNothingSent();
+        Mail::assertSent(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo('admin@example.test')
+            && $mail->envelope()->replyTo[0]->address === $payload['email']
+            && str_contains($mail->render(), $payload['message']));
+
+        $this->post(route('contact.store'), $payload + ['hp_field' => 'automated'])->assertSessionHas('success');
+        $this->assertDatabaseCount('contact_submissions', 1);
+        Mail::assertSentCount(1);
     }
 }

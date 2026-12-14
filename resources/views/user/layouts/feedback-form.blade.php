@@ -1,7 +1,7 @@
 @php
     $feedbackId = $showRecaptcha ? 'contact' : 'review';
     $messageValue = is_string(old('message')) ? old('message') : '';
-    $recaptchaConfigured = filled(config('services.recaptcha.key')) && filled(config('services.recaptcha.secret'));
+    $recaptchaConfigured = $showRecaptcha && ($recaptchaEnabled ?? false);
     $defaultName = is_string(old('name')) ? old('name') : (auth()->user()?->name ?? '');
     $defaultEmail = is_string(old('email')) ? old('email') : (auth()->user()?->email ?? '');
     $defaultSubject = is_string(old('subject')) ? old('subject') : '';

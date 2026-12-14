@@ -26,9 +26,6 @@
 @endsection
 
 @section('content')
-@php
-    $recaptchaConfigured = filled(config('services.recaptcha.key')) && filled(config('services.recaptcha.secret'));
-@endphp
 <main class="store-width store-page store-contact-page">
     @include('user.layouts.under-header', ['currentPage' => 'Contact'])
 
@@ -97,7 +94,7 @@
                 </div>
             @endif
 
-            @include('user.layouts.feedback-form', ['feedbackRoute' => route('contact.store'), 'showRecaptcha' => true])
+            @include('user.layouts.feedback-form', ['feedbackRoute' => route('contact.store'), 'showRecaptcha' => true, 'recaptchaEnabled' => $recaptchaEnabled])
         </section>
 
         <section class="store-panel store-contact-info" aria-labelledby="store-visit-title">
@@ -164,7 +161,7 @@
 @endsection
 
 @section('script')
-    @if ($recaptchaConfigured)
+    @if ($recaptchaEnabled)
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     @endif
     <script src="{{ asset('assets/user/js/mdt-contact.js') }}" defer></script>

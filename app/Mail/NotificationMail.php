@@ -2,12 +2,14 @@
 
 namespace App\Mail;
 
+use App\Models\ContactSubmission;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Str;
 
 class NotificationMail extends Mailable
 {
@@ -16,15 +18,17 @@ class NotificationMail extends Mailable
     public $subject;
     public $receiver;
     public $content;
+    public ?ContactSubmission $contact;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($subject, $receiver, $content)
+    public function __construct($subject, $receiver, $content, ?ContactSubmission $contact = null)
     {
         $this->subject = $subject;
         $this->receiver = $receiver;
         $this->content = $content;
+        $this->contact = $contact;
     }
 
     /**
@@ -32,8 +36,13 @@ class NotificationMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $mailSubject = $this->contact
+            ? 'Nouveau message client : ' . Str::squish((string) $this->contact->subject) . ' - MOBIDIGITECH'
+            : 'Notification - MOBIDIGITECH';
+
         return new Envelope(
-            subject: 'Notification Mail',
+            subject: $mailSubject,
+            replyTo: $this->contact ? [new Address($this->contact->email, Str::squish($this->contact->name))] : [],
         );
     }
 
@@ -47,7 +56,8 @@ class NotificationMail extends Mailable
             with: [
                 'subject' => $this->subject,
                 'receiver' => $this->receiver,
-                'content' => $this->content
+                'content' => $this->content,
+                'contact' => $this->contact,
             ]
         );
     }
