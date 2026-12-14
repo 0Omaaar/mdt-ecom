@@ -30,7 +30,7 @@
             <div class="admin-nav-group">
                 <h2>{{ $group }}</h2>
                 @foreach ($links as [$label, $icon, $route, $pattern])
-                    <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="{{ request()->routeIs($route) ? 'page' : 'true' }}" @endif>
+                    <a href="{{ route($route) }}" title="{{ $label }}" @if(request()->routeIs($pattern)) aria-current="{{ request()->routeIs($route) ? 'page' : 'true' }}" @endif>
                         <i class="{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
                     </a>
                 @endforeach
