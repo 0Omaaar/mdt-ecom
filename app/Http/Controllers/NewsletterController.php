@@ -15,7 +15,7 @@ class NewsletterController extends Controller
     public function index()
     {
         $newsletters = Newsletter::latest()->get();
-        $products = Product::all();
+        $products = Product::with('images')->orderBy('name')->get();
 
         return view('admin.newsletters.index', compact('newsletters', 'products'));
     }
@@ -50,6 +50,7 @@ class NewsletterController extends Controller
             'recipients.*' => 'required|email',
         ], ['recipients.*.email' => 'Une adresse de la sélection est invalide.'])->validate();
 
+        $sent = 0;
         try {
             $product = Product::findOrFail($input['product_id']);
             $productData = [
@@ -64,29 +65,44 @@ class NewsletterController extends Controller
 
             foreach ($recipients as $email) {
                 Mail::to($email)->send(new NewsletterMail($productData));
+                ++$sent;
             }
 
             $status = count($recipients) === 1
                 ? 'E-mail envoyé avec succès.'
                 : count($recipients) . ' e-mails envoyés avec succès.';
 
-            return redirect()->back()->with('success', $status);
+            return $request->expectsJson()
+                ? response()->json(['message' => $status])
+                : redirect()->back()->with('success', $status);
         } catch (\Exception $exception) {
             report($exception);
-            return redirect()->back()->with('error', 'L’envoi de la newsletter a rencontré une erreur.');
+            $message = $sent
+                ? "L’envoi a été interrompu après {$sent} envoi(s). Vérifiez la sélection avant de réessayer."
+                : 'L’envoi de la newsletter a rencontré une erreur.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message, 'sent' => $sent], 500)
+                : redirect()->back()->with('error', $message);
         }
     }
 
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         try {
             $newsletter = Newsletter::findOrfail($id);
             $newsletter->delete();
 
-            return redirect()->back()->with('success', 'Email supprimé avec succès');
+            $message = 'Adresse retirée de la newsletter.';
+            return $request->expectsJson()
+                ? response()->json(['message' => $message])
+                : redirect()->back()->with('success', $message);
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Une erreur est survenue lors de suppression d\'email !');
+            $message = 'L’adresse n’a pas pu être retirée de la newsletter.';
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 409)
+                : redirect()->back()->with('error', $message);
         }
     }
 }
